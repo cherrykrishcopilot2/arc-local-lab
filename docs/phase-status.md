@@ -128,6 +128,18 @@
 - Available host RAM at final validation was 3.32 GiB, below the approved 4 GiB readiness threshold. Phase 5 runner deployment remains blocked until additional host RAM is freed. No runner scale set was installed.
 - Added non-secret authentication architecture documentation at `arc/runners/cherry-local/auth/README.md`. Scanned all 62 tracked and pending files for credential-shaped values: zero matches and zero read failures. The helper parsed with zero errors.
 
+## Phase 5 readiness gate — FAIL
+
+- Three available host RAM readings 10 seconds apart: 3.39, 3.44, 3.44 GiB. Lowest 3.39 GiB, which is 0.61 GiB below the required 4 GiB and below the preferred 5 GiB.
+- Context `minikube`; Minikube host, kubelet, and API server Running; kubeconfig Configured. [Node][minikube] Ready. All eight kube-system Pods Running.
+- [Deployment][arc-gha-rs-controller] 1/1 Available; controller Pod 1/1 Running; Helm release `arc` deployed. The last 27 controller log lines contained no error, authentication, Kubernetes API, RBAC, or reconciliation-failure matches.
+- Four ARC CRDs and API resources present. [Namespace][arc-runners] Active. [Secret][arc-github-auth] Opaque with one `github_token` key (93 bytes). No Secret value was printed or decoded.
+- `helm/runner-values.yaml` matches the approved non-secret repository URL, Secret name, scale-set name `cherry-local`, minimum 0, and maximum 2.
+- No AutoscalingRunnerSet, AutoscalingListener, EphemeralRunnerSet, EphemeralRunner, or runner Pod exists. GitHub CLI confirmed the dedicated repository is reachable and private.
+- Git working tree was clean before these documentation edits. All 62 tracked files passed a credential-shaped-value scan with zero matches.
+- Initial `gh` command lookup failed because the tool's PATH lacked GitHub CLI; retrying its absolute installed path succeeded. An ad hoc shortfall calculation initially printed 1.00 GiB due an integer overload; corrected result is 0.61 GiB. No persistent script was changed.
+- Saved the exact approved readiness prompt and result in `prompts/08-phase-5-readiness.md`. No Helm install, Kubernetes write, ARC runner resource, or GitHub workflow was executed. Phase 5 installation remains pending separate approval after the RAM gate passes.
+
 ## Phase 5 — cherry-local runner scale set: PENDING
 
 ## Phase 6 — one-job runner lifecycle: PENDING
