@@ -1,3 +1,35 @@
+<#
+.SYNOPSIS
+Publishes local ARC state and an explicitly labeled historical lifecycle replay to OpenTelemetry.
+
+.DESCRIPTION
+State reads the existing cherry-local ARC CRDs and runner Pods. Replay reads the
+retained successful Phase 9 summary; it never starts a GitHub workflow. All sends
+go through a temporary localhost-only port-forward to the existing Collector.
+The six state measurements are gauges. Replay sends point durations and one-run
+cumulative job/runner counters. These are local POC metrics, not official ARC
+metrics and not a durable multi-run accounting service.
+
+.PARAMETER Mode
+State sends current ARC state; Replay sends the retained run; All sends both.
+
+.PARAMETER WatchSeconds
+For State only, resamples every five seconds for up to this many seconds.
+
+.PARAMETER Preview
+Computes and prints measurements without sending OTLP.
+
+.PARAMETER SummaryPath
+Optional path to the retained lifecycle summary used by Replay.
+
+.EXAMPLE
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\08d-brd-arc-telemetry.ps1 -Mode State -Preview
+
+.NOTES
+Requires kubectl context minikube. Does not change Kubernetes objects, ARC,
+GitHub, or Helm. An OTLP HTTP 200 is followed by separate Prometheus validation;
+HTTP receipt alone does not prove storage.
+#>
 param(
     [ValidateSet('State','Replay','All')] [string]$Mode = 'State',
     [int]$WatchSeconds = 0,
@@ -30,6 +62,7 @@ function Get-KubeJson([string[]]$Arguments) {
 }
 
 function New-PointAttributes([string]$Source) {
+    # Reusable, bounded dimensions. Never use run IDs, Pod UIDs or commit SHAs as metric labels.
     return @(
         @{key='source';value=@{stringValue=$Source}},
         @{key='repository';value=@{stringValue='cherrykrishcopilot2/arc-local-lab'}},
@@ -39,6 +72,8 @@ function New-PointAttributes([string]$Source) {
 }
 
 function Get-ArcState {
+    # The EphemeralRunnerSet name has a generated suffix, so discover it by label
+    # and owner reference instead of hardcoding today's object name.
     $ars = Get-KubeJson @('get','autoscalingrunnerset','cherry-local','-n','arc-runners','-o','json')
     $sets = Get-KubeJson @('get','ephemeralrunnersets','-n','arc-runners','-o','json')
     $matchingSets = @($sets.items | Where-Object {
@@ -51,6 +86,8 @@ function Get-ArcState {
     $pods = Get-KubeJson @('get','pods','-n','arc-runners','-o','json')
     $runnerItems = @($runners.items)
     $podItems = @($pods.items | Where-Object { $_.metadata.name -match '^cherry-local-.*-runner-' })
+    # A Ready/Running Pod is a Kubernetes availability signal, not proof that a
+    # GitHub job is currently executing. Count Pod existence separately below.
     $readyPods = @($podItems | Where-Object {
         $_.status.phase -eq 'Running' -and
         @($_.status.containerStatuses | Where-Object { $_.ready }).Count -gt 0 -and
@@ -81,6 +118,8 @@ function Get-ArcState {
 }
 
 function Get-ReplayValues {
+    # Reject any summary other than the one approved successful Phase 9 run.
+    # The cleanup number is a late observation upper bound, never exact latency.
     if (-not (Test-Path -LiteralPath $SummaryPath)) { throw 'Retained lifecycle summary unavailable' }
     $summary = Get-Content -LiteralPath $SummaryPath -Raw | ConvertFrom-Json
     if ([string]$summary.workflowRunId -ne '36133604807' -or $summary.workflowConclusion -ne 'success') {
@@ -116,6 +155,8 @@ function New-CumulativeMetric([string]$Name,[double]$Value,[string]$StartNano,[s
 }
 
 function New-Payload([string]$TargetMode) {
+    # OTLP JSON envelope: resource -> instrumentation scope -> metrics/logs.
+    # The Collector converts metric names to Prometheus-compatible names.
     $nano = ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() * [long]1000000).ToString()
     $resource = @(
         @{key='service.name';value=@{stringValue='arc-lifecycle-observer'}},
@@ -143,7 +184,8 @@ function New-Payload([string]$TargetMode) {
             $metrics += New-GaugeMetric $pair.Key ([double]$pair.Value) $nano $metricAttrs
             $logAttrs += @{key=$pair.Key;value=@{doubleValue=[double]$pair.Value}}
         }
-        # Cumulative only across the one retained run. Replaying again replaces these values; it does not increment them.
+        # Cumulative only across the one retained run. Replaying again replaces
+        # these values; it does not increment a global, multi-run total.
         $createdAt = $replay.summary.workflowCreatedAt
         $createdOffset = if ($createdAt -is [DateTime]) { [DateTimeOffset]$createdAt }
             else { [DateTimeOffset]::Parse([string]$createdAt,[cultureinfo]::InvariantCulture,[System.Globalization.DateTimeStyles]::RoundtripKind) }
@@ -164,6 +206,8 @@ function New-Payload([string]$TargetMode) {
 }
 
 function Send-Payload([object]$Payload,[int]$LocalPort) {
+    # Send logs and metrics to the existing Collector. HTTP 200 means accepted,
+    # not yet proven present in Prometheus or visible in Grafana.
     $base = "http://127.0.0.1:$LocalPort"
     $logBody = $Payload.log | ConvertTo-Json -Depth 25 -Compress
     $metricBody = $Payload.metricBody | ConvertTo-Json -Depth 25 -Compress
@@ -174,6 +218,7 @@ function Send-Payload([object]$Payload,[int]$LocalPort) {
 }
 
 $kubectl = Resolve-Kubectl
+# Safety gate: refuse to observe or send if the active Kubernetes context changed.
 $context = & $kubectl config current-context
 if ($LASTEXITCODE -ne 0 -or $context -ne 'minikube') { throw "Expected minikube context, got '$context'" }
 $modes = if ($Mode -eq 'All') { @('State','Replay') } else { @($Mode) }
@@ -183,6 +228,7 @@ if ($Preview) {
 }
 
 $localPort = 14318
+# Use an ephemeral local port-forward, and always stop only the process started here.
 $forward = Start-Process -FilePath $kubectl -ArgumentList @(
     'port-forward','--namespace=observability','service/otel-collector',"${localPort}:4318",'--address=127.0.0.1'
 ) -WindowStyle Hidden -PassThru

@@ -1,3 +1,17 @@
+<#
+.SYNOPSIS
+Historically resent the recovered one-run lifecycle summary through OTLP.
+.DESCRIPTION
+Reads a local summary and sends six gauge metrics plus a lifecycle log to the
+existing Collector through a temporary localhost-only port-forward. It does
+not start a GitHub workflow or edit Helm/Kubernetes configuration.
+.PARAMETER SummaryPath
+Path to the previously reconstructed lifecycle summary JSON.
+.NOTES
+Historical sender: it used the unique workflow run ID as a metric label. Do not
+copy this label design into Honeywell metrics. The newer 08d script uses bounded
+labels and puts the unique ID only in its log record.
+#>
 param(
     [string]$SummaryPath = ''
 )

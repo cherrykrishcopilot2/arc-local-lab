@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Reconstructs the one already completed Phase 9 workflow after observer failure.
+.DESCRIPTION
+Reads a specified existing GitHub run, ARC controller/listener logs, Kubernetes
+Events, Collector logs and final cluster state. Rewrites only local lifecycle
+summary/evidence files. It does not dispatch a workflow or change Kubernetes.
+.PARAMETER RunId
+Existing GitHub Actions workflow run database ID to reconstruct.
+.PARAMETER PodName
+Observed ephemeral runner Pod name from that same run.
+.PARAMETER ObserverStartedUtc
+UTC start of the failed observer, used as the log query lower bound.
+.PARAMETER FirstZeroObservedUtc
+UTC time of the later observed zero-Pod state; only an upper-bound cleanup check.
+.NOTES
+Historical recovery tool for run 36133604807; not a continuous collector.
+#>
 param(
     [Parameter(Mandatory)] [long]$RunId,
     [Parameter(Mandatory)] [string]$PodName,

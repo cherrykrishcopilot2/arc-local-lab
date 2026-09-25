@@ -1,4 +1,21 @@
-# Read-only Grafana API check. The admin password stays in memory and is not printed.
+<#
+.SYNOPSIS
+Validates the existing Grafana deployment, Prometheus datasource and BRD dashboard.
+
+.DESCRIPTION
+Reads the current Minikube context and Grafana Deployment, opens a temporary
+localhost-only port-forward, then calls Grafana's health, datasource, query and
+dashboard APIs. It reads the existing admin Secret only into process memory to
+authenticate API calls. It never prints or writes the password and makes no
+Kubernetes, Helm, dashboard, or datasource change.
+
+.PARAMETER LocalPort
+Temporary localhost port for this invocation. Choose a free port if a browser
+already uses the default 13000 port-forward.
+
+.EXAMPLE
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\11-validate-grafana.ps1 -LocalPort 13001
+#>
 param([int]$LocalPort = 13000)
 $ErrorActionPreference = 'Stop'
 $command = Get-Command kubectl -ErrorAction SilentlyContinue
@@ -10,6 +27,7 @@ else {
 }
 if (-not $kubectl) { throw 'kubectl.exe is unavailable' }
 $context = & $kubectl config current-context
+# A read-only check still guards against examining a different cluster by mistake.
 if ($LASTEXITCODE -ne 0 -or $context -ne 'minikube') { throw "Unexpected Kubernetes context: '$context'" }
 $deployment = (& $kubectl get deployment grafana -n observability -o json) -join "`n" | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or [int]$deployment.status.availableReplicas -ne 1) { throw 'Grafana Deployment is not Available' }
@@ -18,6 +36,7 @@ $forward = Start-Process -FilePath $kubectl -ArgumentList @(
     'port-forward','--namespace=observability','service/grafana',"${LocalPort}:80",'--address=127.0.0.1'
 ) -WindowStyle Hidden -PassThru
 try {
+    # Wait for the temporary tunnel and confirm Grafana's own database is healthy.
     $health = $null
     for ($i=0; $i -lt 30; $i++) {
         if ($forward.HasExited) { throw 'Grafana port-forward exited' }
@@ -38,6 +57,7 @@ try {
         throw 'Provisioned Prometheus datasource mismatch'
     }
     $query = [uri]::EscapeDataString('up{job="otel-collector"}')
+    # Query *through Grafana* to prove its configured Prometheus datasource works.
     $proxied = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/proxy/uid/prometheus/api/v1/query?query=$query" -Headers $headers -TimeoutSec 10
     if ($proxied.status -ne 'success' -or @($proxied.data.result).Count -lt 1) {
         throw 'Grafana cannot query its Prometheus datasource'

@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+Validates the retained Phase 9 Collector, Prometheus and ARC lifecycle result.
+.DESCRIPTION
+Reads Minikube objects, Helm release status, dedicated GitHub runner metadata
+and the local lifecycle summary. Prints a result and throws if required facts
+are missing. This is a read-only validator, not a deployment script.
+.NOTES
+Requires context minikube and GitHub CLI access to the dedicated test repo.
+It predates the BRD dashboard extension; use 11-validate-grafana.ps1 for the
+current Grafana datasource/dashboard checks.
+#>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $summaryPath = Join-Path $root 'observability\lifecycle\lifecycle-summary.json'

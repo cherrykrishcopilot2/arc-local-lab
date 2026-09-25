@@ -1,5 +1,22 @@
-# Rebuilds the Phase 9 Grafana dashboard and its Helm values from verified local queries.
-# File generation only; no Kubernetes, Helm, GitHub, or credential access.
+<#
+.SYNOPSIS
+Generates the local BRD Grafana dashboard, matching Helm values, and panel catalog.
+
+.DESCRIPTION
+The sections below contain panel titles, PromQL queries and explanatory text.
+This script writes three local non-secret files. It does not query Prometheus,
+send metrics, update Grafana, run Helm, or access Kubernetes/GitHub. To publish
+the generated dashboard, first inspect/render the chart, then perform a
+separately authorized Helm update against the intended context.
+
+.EXAMPLE
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\08e-build-brd-dashboard.ps1
+
+.NOTES
+Edit panel definitions here, then regenerate both the standalone JSON and
+the JSON embedded in observability/grafana/values.yaml. Grafana panels query
+Prometheus at viewing time; this script never fills their metric values.
+#>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dashboardPath = Join-Path $root 'observability/grafana/dashboards/arc-local-lifecycle.json'
@@ -7,6 +24,8 @@ $valuesPath = Join-Path $root 'observability/grafana/values.yaml'
 $sourceLive = '{source="live-arc-api"}'
 $sourceReplay = '{source="phase9-validation-replay"}'
 
+# A stat panel has a real PromQL target; a Gap item becomes an explanatory text
+# panel. The source label prevents replay points from appearing as live ARC data.
 $sections = @(
     @{ Name='1. DEMAND'; Items=@(
         @{Title='Provisioning capacity proxy';Metric='arc_runners_provisioning';Query="arc_runners_provisioning$sourceLive";Unit='short';Meaning='Pending ephemeral runners, not the number of queued GitHub jobs.';Idle='0';Active='May rise while ARC provisions.'},
@@ -88,6 +107,7 @@ $brdByTitle = @{
 }
 
 $panels = [System.Collections.Generic.List[object]]::new()
+# Lay out one row header per BRD section, followed by up to four panels per row.
 $id = 1
 $y = 0
 foreach ($section in $sections) {
@@ -111,6 +131,8 @@ foreach ($section in $sections) {
     $y += [math]::Ceiling($section.Items.Count/4)*6
 }
 $dashboard=[ordered]@{uid='arc-local-lifecycle';title='ARC local lab — BRD observability';timezone='Asia/Kolkata';schemaVersion=42;version=2;refresh='15s';time=@{from='now-6h';to='now'};panels=$panels.ToArray()}
+# The standalone JSON is a reviewable artifact. Helm actually consumes the same
+# JSON embedded below in values.yaml and renders it into a Kubernetes ConfigMap.
 $json=$dashboard | ConvertTo-Json -Depth 25
 [IO.File]::WriteAllText($dashboardPath,$json+"`n",[Text.UTF8Encoding]::new($false))
 $values=[IO.File]::ReadAllText($valuesPath)
@@ -119,6 +141,8 @@ if ($parts.Count -ne 2) { throw 'Expected exactly one embedded dashboard JSON bl
 $indented=($json -split "`r?`n" | ForEach-Object { '        '+$_ }) -join "`n"
 [IO.File]::WriteAllText($valuesPath,$parts[0]+"      json: |`n"+$indented+"`n",[Text.UTF8Encoding]::new($false))
 $catalogPath = Join-Path $root 'observability/grafana/evidence/brd-dashboard-panel-contract.md'
+# Build human-readable documentation from the exact same panel definitions so
+# panel titles, BRD mappings and PromQL expressions stay aligned with Grafana.
 $lines = [System.Collections.Generic.List[string]]::new()
 $lines.Add('# Phase 9 BRD dashboard panel contract')
 $lines.Add('')

@@ -1,3 +1,17 @@
+<#
+.SYNOPSIS
+Sends a synthetic OTLP log and metric to the existing local Collector.
+.DESCRIPTION
+Checks context, opens a temporary localhost-only port-forward, posts test data
+to OTLP/HTTP and stops its own forward process. This proves Collector receipt;
+it does not prove that Prometheus scraped or stored the test metric.
+.PARAMETER LocalPort
+Local port mapped to the Collector's OTLP/HTTP port 4318.
+.EXAMPLE
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\07-send-otel-test.ps1 -LocalPort 14318
+.NOTES
+Sends telemetry but changes no Kubernetes, Helm, Grafana or GitHub configuration.
+#>
 param(
     [int]$LocalPort = 4318
 )

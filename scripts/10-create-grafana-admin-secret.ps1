@@ -1,4 +1,14 @@
-# Creates a local Grafana admin Secret without writing or printing its password.
+<#
+.SYNOPSIS
+Creates the one-time local Grafana admin Kubernetes Secret.
+.DESCRIPTION
+Checks context minikube and refuses to replace an existing grafana-admin
+Secret. Generates a password in process memory and sends the Secret through
+standard input to kubectl. The password is never printed or written to a file.
+.NOTES
+This IS a Kubernetes write. The Secret already exists in the current lab; do
+not rerun this script for dashboard login or validation.
+#>
 $ErrorActionPreference = 'Stop'
 $command = Get-Command kubectl -ErrorAction SilentlyContinue
 if ($command) { $kubectl = $command.Source }

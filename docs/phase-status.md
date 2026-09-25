@@ -273,6 +273,10 @@ All human-readable times in this continuation are IST (UTC+05:30). The original 
 - **BRD OBSERVABILITY COVERAGE: PARTIAL.** Live `0 → 1 → 0` metric transitions, precise queue/cleanup timing, multi-run histograms/rates, runner resource requests/limits, enterprise cost and durable telemetry remain unproven or unavailable. A **separately approved** new workflow would be required to test live metric transitions; none was dispatched. Phase 8 remains deferred.
 - Final dashboard metadata correction was deployed as Grafana Helm revision **6** after a fresh gate: context `minikube`, Windows available ≈4.001 GB, Minikube ≈1.781 GB (below 2.20 GB stop level), node Ready/no pressure, all observability Deployments 1/1 and no runner Pods. Final validation: Grafana revision 6 deployed, one Pod 1/1 with zero restarts; Minikube 1.525 GiB/3 GiB (≈1.64/3.22 GB), Windows available 4.034 GiB (≈4.33 GB). The validator passed seven sections/37 panels and IST timezone. Existing local Collector accepted a final current-state/replay refresh; no GitHub workflow was run.
 
+## Phase 9 configuration explanation — documentation follow-up
+
+- Added the [pipeline and PowerShell guide](observability/pipeline-and-script-guide.md) to explain effective OTel, Prometheus and Grafana configuration, data flow, one-shot versus continuous metrics, file provisioning, scripts and Honeywell POC translation. Added comment-based help to all Phase 9 PowerShell scripts and corrected stale component README statements. This follow-up changed **documentation and comments only**; no Helm, Kubernetes, ARC, Docker or GitHub workflow operation was performed.
+
 
 
 

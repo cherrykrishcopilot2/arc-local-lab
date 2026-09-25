@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Observes one separately dispatched GitHub workflow and ARC runner lifecycle.
+.DESCRIPTION
+Creates a ready signal for the caller, then polls GitHub, ARC CRDs, runner Pods,
+Collector logs and Kubernetes Events. Writes a local summary/evidence and sends
+one OTLP lifecycle record after completion. It DOES NOT dispatch the workflow.
+The original Phase 9 invocation failed on timestamp parsing after the single
+approved run; 08b recovered that run. Do not use this historical script to
+start another observation without a separately approved workflow plan.
+.PARAMETER ReadyPath
+Path where the observer writes its ready signal for the workflow dispatcher.
+.PARAMETER TimeoutMinutes
+Maximum wait for the separately dispatched workflow.
+.NOTES
+Requires context minikube and read access to the dedicated test repository.
+Local evidence files are written; OTLP telemetry is sent to the Collector.
+#>
 param(
     [Parameter(Mandatory)] [string]$ReadyPath,
     [int]$TimeoutMinutes = 12

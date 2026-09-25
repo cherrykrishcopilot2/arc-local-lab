@@ -1,3 +1,20 @@
+<#
+.SYNOPSIS
+Checks local resource and cluster safety before Phase 9 observability work.
+.DESCRIPTION
+Samples Windows RAM three times and reads Docker limits/usage, Minikube node
+conditions, idle ARC resources and Collector availability. Throws if a gate fails.
+Read-only: it does not start a workflow or modify Kubernetes.
+.PARAMETER MinimumHostGiB
+Minimum available Windows RAM required for each assessment result.
+.PARAMETER MaximumIdleMinikubeGiB
+Maximum permitted idle Minikube memory usage for this historical preflight.
+.EXAMPLE
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\06-observability-preflight.ps1
+.NOTES
+Historical Phase 9 gate values are parameters; later BRD extension writes used
+their separately documented resource gate. Required context is minikube.
+#>
 param(
     [double]$MinimumHostGiB = 2.0,
     [double]$MaximumIdleMinikubeGiB = 1.5
