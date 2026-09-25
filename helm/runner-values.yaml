@@ -1,4 +1,5 @@
-# Authentication and the dedicated test repository URL are supplied at runtime.
+githubConfigUrl: "https://github.com/cherrykrishcopilot2/arc-local-lab"
+githubConfigSecret: arc-github-auth
 runnerScaleSetName: cherry-local
 minRunners: 0
 maxRunners: 2
