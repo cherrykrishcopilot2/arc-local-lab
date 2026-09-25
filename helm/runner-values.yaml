@@ -3,3 +3,9 @@ githubConfigSecret: arc-github-auth
 runnerScaleSetName: cherry-local
 minRunners: 0
 maxRunners: 2
+
+# Explicitly bind the runner set manager Role to the existing ARC controller.
+# helm template cannot discover the controller Deployment through Kubernetes lookup.
+controllerServiceAccount:
+  name: arc-gha-rs-controller
+  namespace: arc-systems

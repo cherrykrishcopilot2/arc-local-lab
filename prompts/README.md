@@ -21,4 +21,5 @@ This directory preserves the user's approved instructions as supplied in this Co
 | 08-phase-5-readiness.md | Read-only readiness gate for runner scale set installation | Failed at stable RAM gate |
 | 08a-phase-5-readiness-retry.md | Revised 4 GiB-only RAM gate and readiness retry | Failed at RAM gate |
 | 08b-phase-5-resource-diagnostic.md | Resume preserved lab and compare Minikube resource layers | Passed; limits enforced, node capacity overstated |
+| 09-phase-5-runner-scale-set-install.md | Install and validate pinned cherry-local runner scale set | Passed |
 

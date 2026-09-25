@@ -1,0 +1,10 @@
+NAME: cherry-local
+LAST DEPLOYED: Fri Sep 25 13:03:47 2026
+NAMESPACE: arc-runners
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Thank you for installing gha-runner-scale-set.
+
+Your release is named cherry-local.

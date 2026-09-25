@@ -15,6 +15,6 @@
     # Select chart versions only in their approved installation phases.
     Charts = @{
         Controller = '0.14.2'
-        RunnerSet  = 'UNRESOLVED'
+        RunnerSet  = '0.14.2'
     }
 }

@@ -1,0 +1,18 @@
+COMPUTED VALUES:
+controllerServiceAccount:
+  name: arc-gha-rs-controller
+  namespace: arc-systems
+githubConfigSecret: arc-github-auth
+githubConfigUrl: https://github.com/cherrykrishcopilot2/arc-local-lab
+maxRunners: 2
+minRunners: 0
+namespaceOverride: ""
+runnerScaleSetName: cherry-local
+scaleSetLabels: []
+template:
+  spec:
+    containers:
+    - command:
+      - /home/runner/run.sh
+      image: ghcr.io/actions/actions-runner:latest
+      name: runner

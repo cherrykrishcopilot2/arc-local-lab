@@ -1,0 +1,9 @@
+USER-SUPPLIED VALUES:
+controllerServiceAccount:
+  name: arc-gha-rs-controller
+  namespace: arc-systems
+githubConfigSecret: arc-github-auth
+githubConfigUrl: https://github.com/cherrykrishcopilot2/arc-local-lab
+maxRunners: 2
+minRunners: 0
+runnerScaleSetName: cherry-local
