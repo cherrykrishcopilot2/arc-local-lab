@@ -1,6 +1,6 @@
 # Phase status
 
-The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-5 have passed; the first Phase 6 attempt failed at its host memory gate; Phases 7-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
+The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-6 have passed; the first Phase 6 attempt failed at its original host memory gate, and the approved resource-gate retry passed. Phases 7-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
 
 The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The Phase 6 prompt is recorded in `prompts/09-phase-6-runner-validation.md`; `10-phase-7-concurrency.md` and `11-phase-8-cleanup-rebuild.md` remain reserved. No Phase 6 workflow or runner lifecycle test was performed during the earlier alignment update.
 
@@ -188,6 +188,16 @@ The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set
 - The approved rule requires all three readings to reach at least 4.00 GiB. Stopped at Step 1. No workflow file was created or pushed, no GitHub Actions run was triggered, and no runner Pod was intentionally created.
 - Kubernetes context, cluster, ARC, runner resources, Docker runtime, and GitHub state were not rechecked after the failed gate. No Kubernetes or GitHub write occurred. Phase 7 remains pending.
 - Next: free host RAM manually, then retry Phase 6 from the three-reading memory gate. Do not reduce the 4.00 GiB threshold.
+
+## Phase 6 retry — revised single-runner resource policy
+
+- Previous Phase 6 gate: three Windows available-RAM readings of at least 4.00 GiB. Its failed result remains recorded above and committed as `134ced4c245accf8233073cb5d2601cf48785d8f`.
+- Revised Phase 6 gate: three Windows available-RAM readings, 10 seconds apart, each at least 2.00 GiB; Docker Minikube CPU limit 3 CPUs and hard memory limit 3072 MiB; pre-job Minikube memory usage at most 1.5 GiB; [Node][minikube] Ready with MemoryPressure=False, DiskPressure=False, PIDPressure=False; [EphemeralRunner] count 0, runner [Pod] count 0, and [EphemeralRunnerSet] desired replicas 0.
+- This Phase 6-only policy follows the completed Phase 5 diagnostic that verified the Docker/cgroup memory boundary. Phase 7 concurrency has no changed resource policy.
+- Retry outcome: **PASS**. Windows RAM was 4.815, 4.852, and 4.860 GiB. Docker limits were 3 CPUs/3072 MiB; pre-job Minikube usage 743.5 MiB/3 GiB. [Node][minikube] Ready with all pressure conditions False; zero initial runner Pods and EphemeralRunners.
+- One manual GitHub workflow run `36111093353` and one job succeeded. Listener demand and runner-set capacity rose to one; [EphemeralRunnerSet][cherry-local-9gswr] scaled 0→1→0; [EphemeralRunner][cherry-local-9gswr-runner-fbz26] and its one [Pod] ran the job on [Node][minikube], then were deleted. ARC removed GitHub runner ID 2; repository runner count returned to zero.
+- Peak observed Minikube usage while the runner Pod was Running: 1.117 GiB/3 GiB (37.24%). After cleanup: 1.031 GiB/3 GiB. No OOMKilled or MemoryPressure=True; final node Ready and runner Pod count zero. The original Phase 6 queued-job-to-zero-runner-Pods goal was demonstrated. Full evidence: `arc/runners/cherry-local/validation/README.md` and local ignored `phase6-lifecycle.log`.
+- Next canonical phase: Phase 7 — concurrency and maxRunners behavior. It was not executed during Phase 6.
 
 ## Phase 7 — concurrency and maxRunners: PENDING
 

@@ -2,7 +2,7 @@
 
 The original goal in `00-goal.md` is the canonical Phase 0-8 implementation plan. Each prompt file has a status and, after its phase runs, a result. Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures are supporting records, not additional phases. Files for future phases are created only when their instructions are provided and approved.
 
-Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.md`, `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md`. The Phase 6 prompt has been supplied; its first attempt stopped at the host memory gate. Phase 7-8 names remain reserved.
+Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.md`, `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md`. The Phase 6 first attempt stopped at the original host-memory gate; the approved revised-gate retry passed and demonstrated the full one-job lifecycle. Phase 7-8 names remain reserved.
 
 | File | Instruction | Current status |
 |---|---|---|
@@ -26,3 +26,4 @@ Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.
 | 08-phase-5-runner-scale-set.md | Canonical Phase 5: install and validate pinned cherry-local runner scale set | Passed |
 
 | 09-phase-6-runner-validation.md | Canonical Phase 6: one-job ephemeral runner lifecycle | Failed at host memory gate; no workflow triggered |
+| 09a-phase-6-runner-validation-retry.md | Revised Phase 6 single-runner resource gate and lifecycle retry | Passed |
