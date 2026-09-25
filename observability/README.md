@@ -4,4 +4,4 @@ This directory retains the local OpenTelemetry configuration, exact upstream cha
 
 The Collector receives Kubernetes cluster and kubelet metrics, Kubernetes Events, and local OTLP lifecycle records. The PowerShell lifecycle observer correlates GitHub, ARC, and Kubernetes timestamps. The core proof and its limits are in [lifecycle-validation.md](otel/evidence/lifecycle-validation.md).
 
-The [Collector files](otel/README.md), [Prometheus files](prometheus/README.md), [prepared Grafana files](grafana/README.md), and [lifecycle files](lifecycle/README.md) explain the results. Prometheus is installed and queryable. Grafana was prepared but not installed after the admin Secret creation request was rejected. Phase 8 cleanup remains deferred.
+The [Collector files](otel/README.md), [Prometheus files](prometheus/README.md), [Grafana files](grafana/README.md), and [lifecycle files](lifecycle/README.md) explain the results. Prometheus was installed and queryable. Grafana's Secret was later created, but its first two Helm revisions failed at a 192Mi limit; the prepared 512Mi correction has not been deployed because the host RAM gate failed. Phase 8 cleanup remains deferred.

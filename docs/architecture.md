@@ -40,11 +40,11 @@ GitHub workflow -> ARC listener -> [Pod][ephemeral runner]
                                 debug exporter
                                        |
                                        +-> [Deployment][prometheus-server] (installed)
-                                       +-> Grafana (prepared, not installed)
+                                       +-> Grafana (Helm revision 2 failed; Deployment 0/1)
 ```
 
 [Namespace][observability] contains the Collector. [Deployment][otel-collector] runs one Collector [Pod][otel-collector]. [ServiceAccount][otel-collector] and a read-only [ClusterRole]/[ClusterRoleBinding] allow Kubernetes telemetry collection. [ConfigMap][otel-collector] holds the pipeline configuration. [Service][otel-collector] exposes cluster-local OTLP and, when enabled, the processed metrics endpoint. The PowerShell observer maps one GitHub job to its ARC runner and Pod, then submits non-secret lifecycle data through OTLP.
 
 Phase 8 cleanup/rebuild is deferred. No Azure or AKS resource is part of this local architecture.
 
-Prometheus stores the Collector's exported Kubernetes metrics in ephemeral local storage. Grafana was not installed because creation of its admin Secret was rejected; its rendered chart and dashboard remain inspection artifacts only.
+Prometheus stores the Collector's exported Kubernetes metrics in ephemeral local storage. The initial Grafana Secret request was rejected, but the Secret was created later. Grafana Helm revisions 1 and 2 then failed: Pods were OOMKilled under the deployed 192Mi limit. A 512Mi local correction is prepared but has not been deployed because the post-resume Windows RAM gate failed. The dashboard remains an unvalidated design artifact.

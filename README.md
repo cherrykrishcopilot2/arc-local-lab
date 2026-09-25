@@ -37,7 +37,7 @@ The controller and generated listener Pod run in [Namespace][arc-systems]. The s
 | 6 | One-job ephemeral runner lifecycle | Passed |
 | 7 | Concurrency and maxRunners | Passed |
 | 8 | Cleanup, rebuild, and final architecture | Deferred |
-| 9 | OpenTelemetry and ARC observability | Core passed; Prometheus passed; Grafana skipped |
+| 9 | OpenTelemetry and ARC observability | Core passed; Prometheus passed; Grafana failed at 192Mi and retry blocked by host RAM |
 
 Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures support these phases and do not change their numbering. Phases 6 and 7 proved the one-job lifecycle and the maxRunners=2 cap. Phase 8 cleanup is intentionally deferred. Phase 9 adds a small observability layer; see [observability](observability/README.md) for retained configuration and evidence.
 
@@ -48,3 +48,7 @@ See [phase status](docs/phase-status.md). Script names follow the phase sequence
 Before every Kubernetes write, run kubectl config current-context and require the exact value minikube. Stop if it differs. Do not switch or alter an existing AKS context. Authentication must use a Kubernetes Secret in arc-runners, referenced by name at runtime; never place credential values in tracked files, command transcripts, or logs.
 
 The workflow source is in `workflows/arc-local-test.yml` and the dedicated test repository's `.github/workflows/` directory. It is manual only. Phase 9 used exactly one workflow run for observability validation.
+
+## Phase Traceability
+
+[Approved prompts](prompts/README.md) record what was instructed. [Execution traceability](docs/phase-traceability/README.md) records what actually happened, including failures and validation. [Phase status](docs/phase-status.md) provides the summary.
