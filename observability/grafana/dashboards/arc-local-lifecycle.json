@@ -1,0 +1,20 @@
+{
+  "uid": "arc-local-lifecycle",
+  "title": "ARC local runner lifecycle",
+  "timezone": "Asia/Kolkata",
+  "schemaVersion": 42,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Active runner Pods", "description": "Live count from Kubernetes Pod phase telemetry; zero at idle.", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "count(k8s_pod_phase{exported_instance=~\"arc-runners.cherry-local-.*\"}) or vector(0)"}]},
+    {"id": 2, "type": "stat", "title": "Desired runner capacity", "description": "Instrumentation gap: this chart needs a periodic EphemeralRunnerSet desired-replicas exporter. No live series is emitted in Phase 9.", "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "arc_runner_desired_count"}]},
+    {"id": 3, "type": "timeseries", "title": "Runner Pod CPU", "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "k8s_pod_cpu_usage{exported_instance=~\"arc-runners.cherry-local-.*\"}"}]},
+    {"id": 4, "type": "timeseries", "title": "Runner Pod working-set memory", "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "bytes"}}, "targets": [{"refId": "A", "expr": "k8s_pod_memory_working_set_bytes{exported_instance=~\"arc-runners.cherry-local-.*\"}"}]},
+    {"id": 5, "type": "stat", "title": "Queue to job start", "description": "Workflow creation to job start approximation for the one Phase 9 run.", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_workflow_queue_to_job_start_seconds"}]},
+    {"id": 6, "type": "stat", "title": "Runner Pod startup", "gridPos": {"h": 6, "w": 6, "x": 6, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_pod_startup_seconds"}]},
+    {"id": 7, "type": "stat", "title": "Job duration", "gridPos": {"h": 6, "w": 6, "x": 12, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_job_duration_seconds"}]},
+    {"id": 8, "type": "stat", "title": "Cleanup observation upper bound", "description": "Late zero-Pod check after observer failure. This is an upper bound, not actual cleanup latency.", "gridPos": {"h": 6, "w": 6, "x": 18, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_cleanup_observed_seconds"}]},
+    {"id": 9, "type": "stat", "title": "Runner Pod lifetime", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 12}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_pod_lifetime_seconds"}]}
+  ]
+}

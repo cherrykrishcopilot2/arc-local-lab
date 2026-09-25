@@ -1,0 +1,43 @@
+USER-SUPPLIED VALUES:
+alertmanager:
+  enabled: false
+configmapReload:
+  prometheus:
+    enabled: false
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+rbac:
+  create: false
+scrapeConfigs: null
+server:
+  automountServiceAccountToken: false
+  global:
+    scrape_interval: 15s
+  persistentVolume:
+    enabled: false
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  retention: 2h
+  retentionSize: 100MB
+serverFiles:
+  prometheus.yml:
+    scrape_configs:
+    - job_name: otel-collector
+      scrape_interval: 15s
+      static_configs:
+      - targets:
+        - otel-collector.observability.svc.cluster.local:8889
+serviceAccounts:
+  server:
+    automountServiceAccountToken: false
+    create: true

@@ -29,3 +29,5 @@ Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.
 | 09a-phase-6-runner-validation-retry.md | Revised Phase 6 single-runner resource gate and lifecycle retry | Passed |
 | 10-phase-7-concurrency.md | Canonical Phase 7: three-job concurrency and maxRunners=2 validation | Failed at host memory gate; no workflow triggered |
 | 10a-phase-7-concurrency-retry.md | Retry approved Phase 7 after closing Teams | Passed |
+| 12-phase-9-observability-opentelemetry.md | Phase 9 OpenTelemetry and ARC lifecycle observability | Core passed; Prometheus passed; Grafana skipped |
+| 12a-phase-9-helm4-side-by-side.md | Approved side-by-side Helm 4 amendment for OpenTelemetry only | Passed |

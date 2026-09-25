@@ -1,0 +1,47 @@
+# A single, ephemeral Prometheus server for the local 3 GiB Minikube lab.
+alertmanager:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+
+rbac:
+  create: false
+serviceAccounts:
+  server:
+    create: true
+    automountServiceAccountToken: false
+configmapReload:
+  prometheus:
+    enabled: false
+
+server:
+  automountServiceAccountToken: false
+  replicaCount: 1
+  persistentVolume:
+    enabled: false
+  retention: 2h
+  retentionSize: 100MB
+  global:
+    scrape_interval: 15s
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+# Remove chart default cluster scrapes; the Collector already supplies these.
+scrapeConfigs: null
+serverFiles:
+  prometheus.yml:
+    scrape_configs:
+      - job_name: otel-collector
+        scrape_interval: 15s
+        static_configs:
+          - targets:
+              - otel-collector.observability.svc.cluster.local:8889

@@ -1,0 +1,63 @@
+USER-SUPPLIED VALUES:
+command:
+  name: otelcol-contrib
+config:
+  exporters:
+    debug:
+      verbosity: basic
+    prometheus:
+      endpoint: 0.0.0.0:8889
+  receivers:
+    jaeger: null
+    kubeletstats:
+      insecure_skip_verify: true
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+    zipkin: null
+  service:
+    pipelines:
+      metrics:
+        exporters:
+        - debug
+        - prometheus
+      traces: null
+fullnameOverride: otel-collector
+image:
+  repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
+mode: deployment
+ports:
+  jaeger-compact:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  prometheus:
+    containerPort: 8889
+    enabled: true
+    protocol: TCP
+    servicePort: 8889
+  zipkin:
+    enabled: false
+presets:
+  clusterMetrics:
+    enabled: true
+  kubeletMetrics:
+    enabled: true
+  kubernetesAttributes:
+    enabled: true
+  kubernetesEvents:
+    enabled: true
+    useK8sEventsReceiver: true
+replicaCount: 1
+resources:
+  limits:
+    cpu: 250m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 96Mi

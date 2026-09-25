@@ -1,0 +1,4 @@
+# Preserve downloaded upstream Helm chart bytes without Windows newline conversion.
+observability/otel/upstream/chart/** -text
+observability/prometheus/upstream/chart/** -text
+observability/grafana/upstream/chart/** -text

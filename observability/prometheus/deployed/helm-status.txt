@@ -1,0 +1,48 @@
+NAME: prometheus
+LAST DEPLOYED: Fri Sep 25 18:14:51 2026
+NAMESPACE: observability
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+RESOURCES:
+==> v1/Service
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+prometheus-server   ClusterIP   10.106.32.181   <none>        80/TCP    16m
+
+==> v1/Deployment
+NAME                READY   UP-TO-DATE   AVAILABLE   AGE
+prometheus-server   1/1     1            1           16m
+
+==> v1/Pod(related)
+NAME                                 READY   STATUS    RESTARTS   AGE
+prometheus-server-58f64f7677-lxvpx   1/1     Running   0          16m
+
+==> v1/ServiceAccount
+NAME                AGE
+prometheus-server   16m
+
+==> v1/ConfigMap
+NAME                DATA   AGE
+prometheus-server   6      16m
+
+
+TEST SUITE: None
+NOTES:
+The Prometheus server can be accessed via port 80 on the following DNS name from within your cluster:
+prometheus-server.observability.svc.cluster.local
+
+
+Get the Prometheus server URL by running these commands in the same shell:
+  export POD_NAME=$(kubectl get pods --namespace observability -l "app.kubernetes.io/name=prometheus,app.kubernetes.io/instance=prometheus" -o jsonpath="{.items[0].metadata.name}")
+  kubectl --namespace observability port-forward $POD_NAME 9090
+#################################################################################
+######   WARNING: Persistence is disabled!!! You will lose your data when   #####
+######            the Server pod is terminated.                             #####
+#################################################################################
+
+
+
+
+
+For more information on running Prometheus, visit:
+https://prometheus.io/

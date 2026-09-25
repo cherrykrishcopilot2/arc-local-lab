@@ -5,6 +5,7 @@
         DockerCli     = '29.8.0'
         Kubectl       = '1.36.1'
         Helm          = '3.22.0'
+        Helm4         = '4.3.0'
         Minikube      = '1.39.0'
     }
     # Official Windows amd64 release-asset SHA-256 values.
@@ -16,5 +17,13 @@
     Charts = @{
         Controller = '0.14.2'
         RunnerSet  = '0.14.2'
+        OpenTelemetryCollector = '0.173.1'
+        Prometheus = '29.33.1'
+        Grafana = '13.2.5'
+    }
+    Apps = @{
+        OpenTelemetryCollector = '0.160.0'
+        Prometheus = '3.15.0'
+        Grafana = '13.2.2'
     }
 }

@@ -1,0 +1,9 @@
+# Optional Prometheus server: installed
+
+The optional resource gate passed with Windows available RAM 3.819 GiB, Minikube usage 1.091 GiB / 3 GiB, [Node][minikube] Ready, and MemoryPressure=False. The official Prometheus Community chart is pinned at 29.33.1 (app v3.15.0) and was installed with Helm 4 as release `prometheus` in [Namespace][observability].
+
+The exact upstream chart and defaults are retained in `upstream/`. `values.yaml` configures one [Deployment][prometheus-server], a [Service][prometheus-server], a ConfigMap, and a ServiceAccount with token automount disabled. Alertmanager, Pushgateway, node exporter, kube-state-metrics, the config reloader, broad RBAC, and default duplicate cluster scrapes are disabled. Prometheus scrapes only [Service][otel-collector] port 8889 every 15 seconds. The server requests 50m CPU/128Mi memory, is limited to 250m CPU/256Mi memory, and retains up to 2 hours or 100 MB in ephemeral local storage. Data is lost if its Pod is replaced.
+
+`rendered/prometheus-rendered.yaml` and `deployed/` retain the planned and Helm-stored manifests/values/status. The rendered manifest contained no Secret. Through a temporary localhost-only port-forward, the Prometheus API returned `up{job="otel-collector"}=1` and one series for `k8s_node_cpu_usage`. This proves the Collector's Kubernetes metric was stored and queryable. See `evidence/prometheus-validation.md`.
+
+The lifecycle OTLP metrics were sent before Prometheus was installed. A subsequent resend request was rejected, so no stored lifecycle series was claimed. The original successful Collector OTLP evidence remains valid. [Node][minikube] remained Ready without memory pressure after installation; the immediate post-install Minikube snapshot was 1.137 GiB / 3 GiB, below the 1.80 GiB Grafana gate.

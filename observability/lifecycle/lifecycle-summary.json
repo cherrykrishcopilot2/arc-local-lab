@@ -1,0 +1,111 @@
+﻿{
+    "workflowRunId":  36133604807,
+    "workflowUrl":  "https://github.com/cherrykrishcopilot2/arc-local-lab/actions/runs/36133604807",
+    "workflowCreatedAt":  "2026-09-25T12:12:25.000Z",
+    "workflowConclusion":  "success",
+    "jobStartedAt":  "2026-09-25T12:12:40.000Z",
+    "jobCompletedAt":  "2026-09-25T12:13:03.000Z",
+    "observerStartedAt":  "2026-09-25T12:12:04.647Z",
+    "observerFailure":  "PowerShell GitHub DateTime parsing error; observer exited after dispatch. This summary was recovered from GitHub, ARC logs, Kubernetes Events, and OTel logs without a second dispatch.",
+    "listenerDemandAt":  "2026-09-25T12:12:26.951Z",
+    "ephemeralRunnerSetDesiredOneAt":  "2026-09-25T12:12:26.961Z",
+    "ephemeralRunnerSetDesiredZeroAt":  "2026-09-25T12:13:02.830Z",
+    "ephemeralRunner":  "cherry-local-9gswr-runner-4fzws",
+    "ephemeralRunnerCreatedAt":  "2026-09-25T12:12:26.000Z",
+    "githubRunnerId":  6,
+    "runnerPod":  "cherry-local-9gswr-runner-4fzws",
+    "runnerPodCreatedAt":  "2026-09-25T12:12:29.000Z",
+    "runnerPodStartedEventAt":  "2026-09-25T12:12:30.000Z",
+    "runnerDeregisteredAt":  "2026-09-25T12:13:03.000Z",
+    "runnerPodDeletedControllerAt":  "2026-09-25T12:13:03.000Z",
+    "firstTimestampedZeroPodObservationAt":  "2026-09-25T12:16:00.374Z",
+    "displayTimesIST":  {
+                            "observerStarted":  "2026-09-25 17:42:04.647 IST",
+                            "workflowCreated":  "2026-09-25 17:42:25.000 IST",
+                            "listenerDemand":  "2026-09-25 17:42:26.951 IST",
+                            "scaleToOne":  "2026-09-25 17:42:26.961 IST",
+                            "ephemeralRunnerCreated":  "2026-09-25 17:42:26.000 IST",
+                            "podCreated":  "2026-09-25 17:42:29.000 IST",
+                            "podStarted":  "2026-09-25 17:42:30.000 IST",
+                            "jobStarted":  "2026-09-25 17:42:40.000 IST",
+                            "jobCompleted":  "2026-09-25 17:43:03.000 IST",
+                            "runnerDeregistered":  "2026-09-25 17:43:03.000 IST",
+                            "podDeleted":  "2026-09-25 17:43:03.000 IST",
+                            "scaleToZero":  "2026-09-25 17:43:02.830 IST",
+                            "firstZeroPodObservation":  "2026-09-25 17:46:00.374 IST"
+                        },
+    "queueMetricCaveat":  "Workflow run createdAt to job startedAt is a local approximation; original job queue-created time is unavailable.",
+    "cleanupMetricCaveat":  "177.374 seconds is an upper bound from the first timestamped zero-Pod observation after the observer failure, not the actual cleanup latency. Controller logs show deletion in the same second as job completion.",
+    "timestampPrecisionCaveat":  "ARC controller and Kubernetes Event times have second precision; Pod creation/start and lifetime durations are approximate.",
+    "metrics":  {
+                    "arc.workflow_queue_to_job_start_seconds":  15,
+                    "arc.runner_pod_startup_seconds":  1,
+                    "arc.job_duration_seconds":  23,
+                    "arc.runner_cleanup_observed_seconds":  177.374,
+                    "arc.runner_pod_lifetime_seconds":  34,
+                    "arc.runner_pods.max_concurrent":  1
+                },
+    "kubernetesEvents":  [
+                             {
+                                 "reason":  "Scheduled",
+                                 "at":  "2026-09-25T12:12:29.465Z"
+                             },
+                             {
+                                 "reason":  "Pulling",
+                                 "at":  "2026-09-25T12:12:29.000Z"
+                             },
+                             {
+                                 "reason":  "Pulled",
+                                 "at":  "2026-09-25T12:12:30.000Z"
+                             },
+                             {
+                                 "reason":  "Created",
+                                 "at":  "2026-09-25T12:12:30.000Z"
+                             },
+                             {
+                                 "reason":  "Started",
+                                 "at":  "2026-09-25T12:12:30.000Z"
+                             }
+                         ],
+    "otelRunnerResourceSamples":  [
+                                      {
+                                          "kind":  "k8s.pod",
+                                          "cpuUsage":  0,
+                                          "memoryWorkingSetBytes":  0
+                                      },
+                                      {
+                                          "kind":  "container",
+                                          "cpuUsage":  0.117059479,
+                                          "memoryWorkingSetBytes":  47841280
+                                      },
+                                      {
+                                          "kind":  "k8s.pod",
+                                          "cpuUsage":  0.227965452,
+                                          "memoryWorkingSetBytes":  137863168
+                                      },
+                                      {
+                                          "kind":  "container",
+                                          "cpuUsage":  0.241483906,
+                                          "memoryWorkingSetBytes":  134946816
+                                      }
+                                  ],
+    "otelRunnerEventLogCount":  5,
+    "finalState":  {
+                       "runnerPods":  0,
+                       "ephemeralRunners":  0,
+                       "ephemeralRunnerSetDesired":  0,
+                       "registeredGithubRunners":  0,
+                       "nodeConditions":  {
+                                              "DiskPressure":  "False",
+                                              "Ready":  "True",
+                                              "MemoryPressure":  "False",
+                                              "PIDPressure":  "False"
+                                          },
+                       "collectorAvailable":  1
+                   },
+    "otlp":  {
+                 "logHttp":  200,
+                 "metricsHttp":  200,
+                 "gaugeCount":  6
+             }
+}

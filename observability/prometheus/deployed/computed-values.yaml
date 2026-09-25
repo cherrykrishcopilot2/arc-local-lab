@@ -1,0 +1,285 @@
+COMPUTED VALUES:
+alertRelabelConfigs: {}
+alertmanager:
+  enabled: false
+  persistence:
+    accessModes:
+    - ReadWriteOnce
+    annotations: {}
+    emptyDir: {}
+    enabled: true
+    labels: {}
+    size: 2Gi
+  podSecurityContext:
+    fsGroup: 65534
+    runAsGroup: 65534
+    runAsNonRoot: true
+    runAsUser: 65534
+commonMetaLabels: {}
+configmapReload:
+  env: []
+  prometheus:
+    containerPort: 8080
+    containerPortName: metrics
+    containerSecurityContext: {}
+    enabled: false
+    extraArgs: {}
+    extraConfigmapMounts: []
+    extraVolumeDirs: []
+    extraVolumeMounts: []
+    image:
+      digest: ""
+      pullPolicy: IfNotPresent
+      repository: quay.io/prometheus-operator/prometheus-config-reloader
+      tag: v0.94.1
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: metrics
+        scheme: HTTP
+      initialDelaySeconds: 2
+      periodSeconds: 10
+    name: configmap-reload
+    readinessProbe:
+      httpGet:
+        path: /healthz
+        port: metrics
+        scheme: HTTP
+      periodSeconds: 10
+    resources: {}
+    startupProbe:
+      enabled: false
+      httpGet:
+        path: /healthz
+        port: metrics
+        scheme: HTTP
+      periodSeconds: 10
+  reloadUrl: ""
+extraManifests: []
+extraScrapeConfigs: ""
+forceNamespace: ""
+imagePullSecrets: []
+kube-state-metrics:
+  enabled: false
+networkPolicy:
+  enabled: false
+prometheus-node-exporter:
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+  enabled: false
+  rbac:
+    pspEnabled: false
+prometheus-pushgateway:
+  enabled: false
+  serviceAnnotations:
+    prometheus.io/probe: pushgateway
+rbac:
+  create: false
+ruleFiles: {}
+scrapeConfigFiles: []
+server:
+  affinity: {}
+  alertmanagers: []
+  automountServiceAccountToken: false
+  baseURL: ""
+  clusterRoleNameOverride: ""
+  command: []
+  configFromSecret: ""
+  configMapAnnotations: {}
+  configMapOverrideName: ""
+  configPath: /etc/config/prometheus.yml
+  containerSecurityContext: {}
+  daemonSet:
+    annotations: {}
+    enabled: false
+    labels: {}
+  defaultFlagsOverride: []
+  deploymentAnnotations: {}
+  dnsConfig: {}
+  dnsPolicy: ClusterFirst
+  emptyDir:
+    medium: ""
+    sizeLimit: ""
+  enableServiceLinks: true
+  env: []
+  exemplars: {}
+  extraArgs: {}
+  extraConfigmapLabels: {}
+  extraConfigmapMounts: []
+  extraFlags:
+  - web.enable-lifecycle
+  extraHostPathMounts: []
+  extraInitContainers: []
+  extraSecretMounts: []
+  extraVolumeMounts: []
+  extraVolumes: []
+  fullnameOverride: ""
+  global:
+    evaluation_interval: 1m
+    scrape_interval: 15s
+    scrape_timeout: 10s
+  hostAliases: []
+  hostNetwork: false
+  image:
+    digest: ""
+    distroless: false
+    pullPolicy: IfNotPresent
+    repository: quay.io/prometheus/prometheus
+    tag: ""
+  ingress:
+    annotations: {}
+    enabled: false
+    extraLabels: {}
+    extraPaths: []
+    hosts: []
+    ingressClassName: ""
+    path: /
+    pathType: Prefix
+    tls: []
+  livenessProbeFailureThreshold: 3
+  livenessProbeInitialDelay: 30
+  livenessProbePeriodSeconds: 15
+  livenessProbeSuccessThreshold: 1
+  livenessProbeTimeout: 10
+  name: server
+  namespaces: []
+  nodeSelector: {}
+  otlp: {}
+  persistentVolume:
+    accessModes:
+    - ReadWriteOnce
+    annotations: {}
+    enabled: false
+    existingClaim: ""
+    labels: {}
+    mountPath: /data
+    size: 8Gi
+    statefulSetNameOverride: ""
+    subPath: ""
+  podAnnotations: {}
+  podAntiAffinity: ""
+  podAntiAffinityTopologyKey: kubernetes.io/hostname
+  podDisruptionBudget:
+    enabled: false
+  podLabels: {}
+  portName: ""
+  prefixURL: ""
+  priorityClassName: ""
+  probeHeaders: []
+  probeScheme: HTTP
+  readinessProbeFailureThreshold: 3
+  readinessProbeInitialDelay: 30
+  readinessProbePeriodSeconds: 5
+  readinessProbeSuccessThreshold: 1
+  readinessProbeTimeout: 4
+  releaseNamespace: false
+  remoteRead: []
+  remoteWrite: []
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  retention: 2h
+  retentionSize: 100MB
+  revisionHistoryLimit: 10
+  route:
+    main:
+      additionalRules: []
+      annotations: {}
+      apiVersion: ""
+      enabled: false
+      filters: []
+      hostnames: []
+      httpsRedirect: false
+      kind: ""
+      labels: {}
+      matches:
+      - path:
+          type: PathPrefix
+          value: /
+      parentRefs: []
+  runtimeClassName: ""
+  securityContext:
+    fsGroup: 65534
+    runAsGroup: 65534
+    runAsNonRoot: true
+    runAsUser: 65534
+  service:
+    additionalPorts: []
+    annotations: {}
+    clusterIP: ""
+    enabled: true
+    externalIPs: []
+    externalTrafficPolicy: ""
+    gRPC:
+      enabled: false
+      servicePort: 10901
+    labels: {}
+    loadBalancerClass: ""
+    loadBalancerIP: ""
+    loadBalancerSourceRanges: []
+    servicePort: 80
+    sessionAffinity: None
+    statefulsetReplica:
+      enabled: false
+      replica: 0
+    type: ClusterIP
+  sidecarContainers: {}
+  sidecarTemplateValues: {}
+  startupProbe:
+    enabled: false
+    failureThreshold: 30
+    periodSeconds: 5
+    timeoutSeconds: 10
+  statefulSet:
+    annotations: {}
+    enabled: false
+    headless:
+      annotations: {}
+      gRPC:
+        enabled: false
+        servicePort: 10901
+      labels: {}
+      servicePort: 80
+    labels: {}
+    podManagementPolicy: OrderedReady
+    pvcDeleteOnStsDelete: false
+    pvcDeleteOnStsScale: false
+  storagePath: ""
+  strategy:
+    type: Recreate
+  tcpSocketProbeEnabled: false
+  terminationGracePeriodSeconds: 300
+  tolerations: []
+  topologySpreadConstraints: []
+  tsdb: {}
+  useExistingClusterRoleName: ""
+  verticalAutoscaler:
+    enabled: false
+serverFiles:
+  alerting_rules.yml: {}
+  alerts: {}
+  prometheus.yml:
+    rule_files:
+    - /etc/config/recording_rules.yml
+    - /etc/config/alerting_rules.yml
+    - /etc/config/rules
+    - /etc/config/alerts
+    scrape_configs:
+    - job_name: otel-collector
+      scrape_interval: 15s
+      static_configs:
+      - targets:
+        - otel-collector.observability.svc.cluster.local:8889
+  recording_rules.yml: {}
+  rules: {}
+serviceAccounts:
+  server:
+    annotations: {}
+    automountServiceAccountToken: false
+    create: true
+    name: ""

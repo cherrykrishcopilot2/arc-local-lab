@@ -24,4 +24,27 @@
 
 At idle, minRunners: 0 means no runner Pods. maxRunners: 2 caps concurrent runner capacity. The listener and controller remain running so they can detect new work.
 
-No Kubernetes objects are created in Phase 1.
+## Phase 9 observability extension
+
+```text
+GitHub workflow -> ARC listener -> [Pod][ephemeral runner]
+       |                              |
+       | GitHub run/job timestamps     | Kubernetes metrics and Events
+       v                              v
+ PowerShell lifecycle observer -> [Deployment][otel-collector]
+                 OTLP/HTTP             |
+                                       v
+                              Collector processors
+                                       |
+                                       v
+                                debug exporter
+                                       |
+                                       +-> [Deployment][prometheus-server] (installed)
+                                       +-> Grafana (prepared, not installed)
+```
+
+[Namespace][observability] contains the Collector. [Deployment][otel-collector] runs one Collector [Pod][otel-collector]. [ServiceAccount][otel-collector] and a read-only [ClusterRole]/[ClusterRoleBinding] allow Kubernetes telemetry collection. [ConfigMap][otel-collector] holds the pipeline configuration. [Service][otel-collector] exposes cluster-local OTLP and, when enabled, the processed metrics endpoint. The PowerShell observer maps one GitHub job to its ARC runner and Pod, then submits non-secret lifecycle data through OTLP.
+
+Phase 8 cleanup/rebuild is deferred. No Azure or AKS resource is part of this local architecture.
+
+Prometheus stores the Collector's exported Kubernetes metrics in ephemeral local storage. Grafana was not installed because creation of its admin Secret was rejected; its rendered chart and dashboard remain inspection artifacts only.

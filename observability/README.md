@@ -1,0 +1,7 @@
+# Phase 9 local observability
+
+This directory retains the local OpenTelemetry configuration, exact upstream chart, rendered and deployed manifests, and evidence from one GitHub Actions lifecycle. All human-readable times use IST (UTC+05:30); machine-readable timestamps in JSON remain labeled UTC.
+
+The Collector receives Kubernetes cluster and kubelet metrics, Kubernetes Events, and local OTLP lifecycle records. The PowerShell lifecycle observer correlates GitHub, ARC, and Kubernetes timestamps. The core proof and its limits are in [lifecycle-validation.md](otel/evidence/lifecycle-validation.md).
+
+The [Collector files](otel/README.md), [Prometheus files](prometheus/README.md), [prepared Grafana files](grafana/README.md), and [lifecycle files](lifecycle/README.md) explain the results. Prometheus is installed and queryable. Grafana was prepared but not installed after the admin Secret creation request was rejected. Phase 8 cleanup remains deferred.

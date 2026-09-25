@@ -1,0 +1,69 @@
+fullnameOverride: otel-collector
+mode: deployment
+replicaCount: 1
+
+image:
+  repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
+command:
+  name: otelcol-contrib
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+presets:
+  kubernetesAttributes:
+    enabled: true
+  clusterMetrics:
+    enabled: true
+  kubernetesEvents:
+    enabled: true
+    useK8sEventsReceiver: true
+  kubeletMetrics:
+    enabled: true
+
+config:
+  exporters:
+    prometheus:
+      endpoint: 0.0.0.0:8889
+    debug:
+      # Detailed names were temporarily observed with normal verbosity.
+      # Keep ongoing debug output small on the 3 GiB lab cluster.
+      verbosity: basic
+  receivers:
+    jaeger: null
+    zipkin: null
+    kubeletstats:
+      # Minikube's kubelet certificate is not trusted by the Pod's service account CA.
+      # Local Minikube only: retain TLS transport and service-account authentication.
+      insecure_skip_verify: true
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+  service:
+    pipelines:
+      metrics:
+        exporters: [debug, prometheus]
+      traces: null
+
+ports:
+  prometheus:
+    enabled: true
+    containerPort: 8889
+    servicePort: 8889
+    protocol: TCP
+  jaeger-compact:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  zipkin:
+    enabled: false

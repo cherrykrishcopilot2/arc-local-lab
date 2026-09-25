@@ -1,0 +1,39 @@
+NAME: otel-collector
+LAST DEPLOYED: Fri Sep 25 18:07:02 2026
+NAMESPACE: observability
+STATUS: deployed
+REVISION: 8
+DESCRIPTION: Upgrade complete
+RESOURCES:
+==> v1/ServiceAccount
+NAME             AGE
+otel-collector   67m
+
+==> v1/ConfigMap
+NAME             DATA   AGE
+otel-collector   1      67m
+
+==> v1/ClusterRole
+NAME             CREATED AT
+otel-collector   2026-09-25T11:54:08Z
+
+==> v1/ClusterRoleBinding
+NAME             ROLE                         AGE
+otel-collector   ClusterRole/otel-collector   67m
+
+==> v1/Service
+NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
+otel-collector   ClusterIP   10.108.78.207   <none>        4317/TCP,4318/TCP,8889/TCP   67m
+
+==> v1/Deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+otel-collector   1/1     1            1           67m
+
+==> v1/Pod(related)
+NAME                              READY   STATUS    RESTARTS   AGE
+otel-collector-5fd47cc58b-nsb9p   1/1     Running   0          24m
+
+
+TEST SUITE: None
+NOTES:
+
