@@ -116,6 +116,18 @@
 - No ARC PAT, [Namespace][arc-runners], [Secret][arc-github-auth], scale set, or runner Pod was created. Phase 4 authentication remains pending; Phase 5 is blocked by incomplete authentication and low available host RAM.
 - Next: manually create a fine-grained ARC PAT scoped only to this dedicated repository with Administration: Read and write; then resume Phase 4 for its namespace and Secret.
 
+## Phase 4 GitHub Secret continuation — PASS
+
+- User reports a new fine-grained ARC PAT created manually for `cherrykrishcopilot2/arc-local-lab`; its value was neither requested nor received by Codex.
+- Context `minikube`; [Node][minikube] Ready; ARC controller Deployment 1/1 Available and Pod 1/1 Running; Helm release `arc` deployed. Available host RAM: 2.94 GiB.
+- Before creation, [Namespace][arc-runners] was NotFound and AutoscalingRunnerSet, AutoscalingListener, EphemeralRunnerSet, and EphemeralRunner resources were absent. Created only [Namespace][arc-runners] and verified it Active.
+- Created credential-free `scripts/04-create-github-auth-secret.ps1`, using local `Read-Host -AsSecureString`, in-memory JSON piped to `kubectl apply -f -`, temporary-variable clearing, and metadata-only validation. PowerShell parser found zero errors; helper, prompt, and runner values had zero credential-shaped matches.
+- Codex could not guarantee a masked input path outside the model conversation, so the user ran the helper in a local PowerShell terminal. Windows PowerShell initially blocked script execution. Codex supplied a child `powershell.exe` invocation with a process-scoped `-ExecutionPolicy Bypass` override; Codex did not change persistent execution policy. The user entered the PAT locally, outside the conversation.
+- Read-only verification found [Secret][arc-github-auth] in [Namespace][arc-runners], type Opaque, with exactly one `github_token` key (93 bytes). The token value was not displayed or exported. The approved PAT setup is scoped to the dedicated repository with Administration: Read and write; Kubernetes Secret metadata cannot independently prove GitHub token permissions.
+- Final state: context `minikube`; [Node][minikube] Ready; [Namespace][arc-systems] and [Namespace][arc-runners] Active; [Deployment][arc-gha-rs-controller] 1/1 Available; controller Pod 1/1 Running; Helm release `arc` deployed. AutoscalingRunnerSets, AutoscalingListeners, EphemeralRunnerSets, EphemeralRunners, and runner Pods: none.
+- Available host RAM at final validation was 3.32 GiB, below the approved 4 GiB readiness threshold. Phase 5 runner deployment remains blocked until additional host RAM is freed. No runner scale set was installed.
+- Added non-secret authentication architecture documentation at `arc/runners/cherry-local/auth/README.md`. Scanned all 62 tracked and pending files for credential-shaped values: zero matches and zero read failures. The helper parsed with zero errors.
+
 ## Phase 5 — cherry-local runner scale set: PENDING
 
 ## Phase 6 — one-job runner lifecycle: PENDING
