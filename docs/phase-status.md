@@ -148,6 +148,17 @@
 - No Kubernetes, Docker, Minikube, ARC controller, Secret, Helm release, or GitHub state was changed. Phase 5 installation was not executed and is not ready.
 - The approved policy update and retry result are recorded in `prompts/08a-phase-5-readiness-retry.md`. The earlier failed readiness history remains intact.
 
+## Lab resume and Phase 5 resource diagnostic — PASS; classification A
+
+- After laptop restart, Docker Linux engine 29.8.0 was healthy. The existing `minikube` Docker profile was Stopped. Resumed it with exactly `minikube start --profile=minikube`; no sizing, driver, Kubernetes version, or networking flags were changed.
+- Context returned to `minikube`; host, kubelet, and API server Running; [Node][minikube] Ready. All eight kube-system Pods Running. [Namespace][arc-systems] Active; [Deployment][arc-gha-rs-controller] 1/1 Available; controller Pod Running; Helm release `arc` deployed; all four ARC CRDs retained.
+- [Namespace][arc-runners] Active. [Secret][arc-github-auth] Opaque with one `github_token` key (93 bytes); no value was displayed. No AutoscalingRunnerSet, AutoscalingListener, EphemeralRunnerSet, EphemeralRunner, or runner Pod exists.
+- Requested and saved Minikube profile settings: Docker driver, 3 CPUs, 3072 MiB. Docker HostConfig: NanoCpus=3000000000, Memory=3221225472 bytes, MemorySwap=3221225472 bytes. Container cgroups: `cpu.max=300000 100000` (3 CPUs), `memory.max=3221225472` bytes (3072 MiB).
+- Docker snapshot: CPU 11.90%; memory 819.6 MiB / 3 GiB (26.68%). The node's Linux host view reports `nproc=14` and `free -h` memory 7.2 GiB total, 1.4 GiB used, 5.8 GiB available.
+- Kubernetes reports Capacity and Allocatable of 14 CPUs and 7536788Ki memory (about 7.188 GiB), reflecting the larger WSL host view. Node conditions: MemoryPressure=False, DiskPressure=False, PIDPressure=False, Ready=True. Allocated resources: CPU requests 850m, limits 100m; memory requests 220Mi, limits 220Mi.
+- **Classification A: limits correctly enforced.** Docker and cgroup values enforce 3 CPUs and 3072 MiB. Linux host tools and Kubernetes Capacity/Allocatable report larger host resources, so the scheduler may overestimate usable capacity. The 4 GiB Windows free-RAM readiness gate remains unchanged; enforced limits provide a technical reason to review it later, but this snapshot does not establish a safe lower threshold.
+- Earlier failed-readiness documentation was credential-scanned, committed as `71122ac7e56ba41450b3f465b1ee2abdf5440a27`, and pushed before the diagnostic. Approved prompt and complete diagnostic are in `prompts/08b-phase-5-resource-diagnostic.md`. No runner scale set installation or Kubernetes resource write occurred.
+
 ## Phase 5 — cherry-local runner scale set: PENDING
 
 ## Phase 6 — one-job runner lifecycle: PENDING
