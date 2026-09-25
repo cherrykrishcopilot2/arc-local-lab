@@ -1,5 +1,5 @@
 # Overall Goal
-Status: Executed
+Status: Canonical implementation plan; Phases 0-5 passed, Phases 6-8 pending
 Purpose: Preserve the original approved ARC lab goal.
 
 ## Approved Prompt

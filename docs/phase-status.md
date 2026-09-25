@@ -1,5 +1,9 @@
 # Phase status
 
+The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-5 have passed; Phases 6-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
+
+The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The filenames `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md` are reserved for future approved prompts. No Phase 6 workflow or runner lifecycle test was performed during this alignment update.
+
 ## Phase 0 — read-only assessment: PASS; readiness gaps recorded
 
 - Windows 11 Pro build 26100; PowerShell 7.6.5.
@@ -171,6 +175,12 @@
 - Saved Helm deployed manifest, user values, computed values, and status under `arc/runners/cherry-local/deployed/`; documented the architecture in `arc/runners/cherry-local/README.md`. Post-install usage was 737 MiB / 3 GiB (23.99%), a snapshot difference of about +38.7 MiB; node remains Ready and MemoryPressure=False.
 - Credential scan of all tracked and generated files found no real credential candidates. Two token-shaped matches are illustrative examples in the unmodified upstream `values.yaml` and `default-values.yaml`. Rendered and deployed artifacts contain no Secret object or token-shaped value. No workflow was run and Phase 6 was not executed.
 - `git diff --cached --check` reported Helm-generated whitespace in the retained render and deployed manifest and a final blank line in upstream defaults. The artifact content was left as generated; no upstream template was changed.
+
+## Goal alignment check — PASS
+
+- The original `prompts/00-goal.md` remains the canonical eight-phase implementation plan. The final proof still requires one successful GitHub job, one ephemeral runner Pod, deregistration, Pod deletion, and a return to zero runner Pods.
+- Corrected the Phase 5 installation prompt path to `prompts/08-phase-5-runner-scale-set.md`; the prior `09` filename is no longer used. Supporting Phase 5 readiness, retry, and diagnostic records remain unchanged. The Phase 6, 7, and 8 prompt filenames are reserved as `09`, `10`, and `11` respectively.
+- Phase 5 had already passed before this documentation correction. The scale set was not reinstalled, no Kubernetes resource was changed, and Phase 6 was not executed.
 
 ## Phase 6 — one-job runner lifecycle: PENDING
 

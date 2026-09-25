@@ -1,6 +1,8 @@
 # Approved phase prompts
 
-This directory preserves the user's approved instructions as supplied in this Codex session. Each prompt file has a status and, after its phase runs, a result. Files for future phases are created only when their instructions are actually provided and approved.
+The original goal in `00-goal.md` is the canonical eight-phase implementation plan. Each prompt file has a status and, after its phase runs, a result. Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures are supporting records, not additional phases. Files for future phases are created only when their instructions are provided and approved.
+
+Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.md`, `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md`. The Phase 6-8 names are reserved; their prompts have not been supplied or executed.
 
 | File | Instruction | Current status |
 |---|---|---|
@@ -21,5 +23,5 @@ This directory preserves the user's approved instructions as supplied in this Co
 | 08-phase-5-readiness.md | Read-only readiness gate for runner scale set installation | Failed at stable RAM gate |
 | 08a-phase-5-readiness-retry.md | Revised 4 GiB-only RAM gate and readiness retry | Failed at RAM gate |
 | 08b-phase-5-resource-diagnostic.md | Resume preserved lab and compare Minikube resource layers | Passed; limits enforced, node capacity overstated |
-| 09-phase-5-runner-scale-set-install.md | Install and validate pinned cherry-local runner scale set | Passed |
+| 08-phase-5-runner-scale-set.md | Canonical Phase 5: install and validate pinned cherry-local runner scale set | Passed |
 

@@ -3,6 +3,8 @@
 Status: Executed (Passed)
 Purpose: Install the pinned ARC runner scale set in the existing Minikube cluster and retain non-secret Helm artifacts.
 
+Canonical filename correction: The user reserved `09` for Phase 6 after this Phase 5 installation was completed. The filename instruction inside the approved prompt below is corrected to `08-phase-5-runner-scale-set.md`; the installation itself was not repeated.
+
 ## Approved Prompt
 
 ```text
@@ -135,7 +137,7 @@ PROMPT DOCUMENTATION
 
 Save this exact approved prompt as:
 
-prompts/09-phase-5-runner-scale-set-install.md
+prompts/08-phase-5-runner-scale-set.md
 
 Update:
 

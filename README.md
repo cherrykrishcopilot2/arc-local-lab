@@ -1,26 +1,44 @@
 # Local GitHub Actions Runner Controller lab
 
-This workspace prepares a reproducible ARC runner scale set on a Windows laptop with Docker Desktop and Minikube. The target is a dedicated, nonproduction GitHub test repository. The lab is built and verified one phase at a time; Phase 1 only creates files.
+This workspace builds a reproducible ARC runner scale set on a Windows laptop with Docker Desktop and Minikube. The target is a dedicated, nonproduction GitHub test repository. The original goal in `prompts/00-goal.md` remains the canonical plan.
 
 ## Target lifecycle
 
-    GitHub job
+    GitHub workflow queued
         ↓
-    [AutoscalingListener]
+    [AutoscalingListener] detects demand
         ↓
-    [AutoscalingRunnerSet][cherry-local]
+    [AutoscalingRunnerSet][cherry-local] requests capacity
         ↓
-    [EphemeralRunner]
+    [EphemeralRunner] is created
         ↓
-    [Pod][runner]
+    one ephemeral [Pod][runner] is created
         ↓
-    job executes
+    GitHub Actions job executes successfully
         ↓
-    runner removed
+    runner deregisters
         ↓
-    zero runner pods
+    runner Pod is deleted
+        ↓
+    zero runner Pods
 
-The controller runs in [Namespace][arc-systems]. The scale set and its runner resources run in [Namespace][arc-runners] on [Cluster][minikube]. The runner scale set starts with minRunners: 0 and maxRunners: 2.
+The controller and generated listener Pod run in [Namespace][arc-systems]. The scale set, EphemeralRunnerSet, and future runner Pods run in [Namespace][arc-runners] on [Cluster][minikube]. The runner scale set has minRunners: 0 and maxRunners: 2.
+
+## Canonical phases
+
+| Phase | Objective | State |
+|---|---|---|
+| 0 | Environment assessment | Passed |
+| 1 | Project structure | Passed |
+| 2 | Minikube | Passed |
+| 3 | ARC controller | Passed |
+| 4 | GitHub authentication | Passed |
+| 5 | RunnerScaleSet | Passed |
+| 6 | One-job ephemeral runner lifecycle | Pending |
+| 7 | Concurrency and maxRunners | Pending |
+| 8 | Cleanup, rebuild, and final architecture | Pending |
+
+Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures support these phases and do not change their numbering. Phase 5 installed the scale set and ended at zero runner Pods. Phase 6 must separately prove the full lifecycle above.
 
 ## Phase gates
 
