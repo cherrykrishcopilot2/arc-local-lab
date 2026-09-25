@@ -15,5 +15,6 @@ This directory preserves the user's approved instructions as supplied in this Co
 | 06-phase-3-arc-controller.md | ARC controller install and retained artifacts | Passed |
 | 06a-session-shutdown.md | Safe stop of local Minikube ARC lab | Passed |
 | 07-phase-4-github-authentication.md | Resume preserved lab and configure test-repository authentication | Waiting for user input |
-| 07a-phase-4-github-repository.md | Initialize and publish dedicated private test repository | Waiting for Git identity |
+| 07a-phase-4-github-repository.md | Initialize and publish dedicated private test repository | Stopped at Git identity gate |
+| 07b-phase-4-github-repository-create.md | Continue identity setup and publish private test repository | Passed |
 

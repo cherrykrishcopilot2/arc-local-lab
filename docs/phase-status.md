@@ -94,7 +94,7 @@
 - Phase 4 stopped before any [Namespace][arc-runners], [Secret][arc-github-auth], runner configuration update, or runner scale set creation. Phase 5 was not executed.
 - Approved instruction and both resume/Phase 4 results are recorded in `prompts/07-phase-4-github-authentication.md`.
 
-## Phase 4 repository prerequisite — WAITING FOR GIT IDENTITY
+## Phase 4 repository prerequisite initial attempt — STOPPED AT GIT IDENTITY
 
 - Saved the approved repository setup instruction in `prompts/07a-phase-4-github-repository.md`.
 - `.gitignore` covers credential, token/PAT/key, kubeconfig, temporary, log, and local environment files. A review-term scan found only the approved prompt; a credential-shaped scan found zero matches.
@@ -102,6 +102,19 @@
 - Repository-local and inherited `git config user.name` and `git config user.email` were both missing. Stopped and requested a repository-local author identity. Global Git configuration was not changed.
 - No staging, commit, GitHub CLI check, remote, GitHub repository, push, runner-values URL update, ARC PAT, or Kubernetes Secret occurred.
 - Continue this prerequisite from the Git identity gate after the user responds. Phase 4 authentication and Phase 5 remain incomplete.
+
+## Phase 4 repository prerequisite continuation — PASS
+
+- The user supplied Git author `Charan Sai M <Charansai.7.7.7c@gmail.com>`. Configured both values only in this repository's `.git/config`; global Git configuration was untouched.
+- Security review: `.gitignore` retained; pre-stage and corrected staged credential-shaped scans found zero matches. Initial `git grep -E` scan failed on PCRE syntax and was rerun with `git grep -P`.
+- Committed 59 reviewed lab files on `main`: `a2aa8d459c10df22628dd3b25292477da9f876a7`.
+- Installed official GitHub CLI 2.101.0. Initial `winget install` failed on an unrelated Microsoft Store agreement prompt; installing the verified `GitHub.cli` package from the `winget` source succeeded.
+- Authenticated GitHub CLI by interactive browser/device login as personal account `cherrykrishcopilot2` for HTTPS Git. The future ARC PAT was not used.
+- Confirmed the repository did not exist, then created `cherrykrishcopilot2/arc-local-lab` as an empty PRIVATE GitHub repository. Origin: `https://github.com/cherrykrishcopilot2/arc-local-lab.git`.
+- Pushed initial `main` and verified the private repository, matching remote commit, default branch, expected files, clean Git status, and `main` tracking `origin/main`.
+- Updated `helm/runner-values.yaml` with non-secret `githubConfigUrl: https://github.com/cherrykrishcopilot2/arc-local-lab` and `githubConfigSecret: arc-github-auth`; retained `cherry-local`, min 0, max 2. Committed and pushed as `c6c06d7514cf5ac26f0c7daec1ca9dd697cace7f`.
+- No ARC PAT, [Namespace][arc-runners], [Secret][arc-github-auth], scale set, or runner Pod was created. Phase 4 authentication remains pending; Phase 5 is blocked by incomplete authentication and low available host RAM.
+- Next: manually create a fine-grained ARC PAT scoped only to this dedicated repository with Administration: Read and write; then resume Phase 4 for its namespace and Secret.
 
 ## Phase 5 — cherry-local runner scale set: PENDING
 
