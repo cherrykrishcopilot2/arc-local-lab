@@ -1,8 +1,8 @@
 # Phase status
 
-The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-5 have passed; Phases 6-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
+The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-5 have passed; the first Phase 6 attempt failed at its host memory gate; Phases 7-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
 
-The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The filenames `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md` are reserved for future approved prompts. No Phase 6 workflow or runner lifecycle test was performed during this alignment update.
+The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The Phase 6 prompt is recorded in `prompts/09-phase-6-runner-validation.md`; `10-phase-7-concurrency.md` and `11-phase-8-cleanup-rebuild.md` remain reserved. No Phase 6 workflow or runner lifecycle test was performed during the earlier alignment update.
 
 ## Phase 0 — read-only assessment: PASS; readiness gaps recorded
 
@@ -182,7 +182,12 @@ The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set
 - Corrected the Phase 5 installation prompt path to `prompts/08-phase-5-runner-scale-set.md`; the prior `09` filename is no longer used. Supporting Phase 5 readiness, retry, and diagnostic records remain unchanged. The Phase 6, 7, and 8 prompt filenames are reserved as `09`, `10`, and `11` respectively.
 - Phase 5 had already passed before this documentation correction. The scale set was not reinstalled, no Kubernetes resource was changed, and Phase 6 was not executed.
 
-## Phase 6 — one-job runner lifecycle: PENDING
+## Phase 6 — one-job runner lifecycle: FAIL at host memory gate
+
+- Available Windows physical RAM readings (10 seconds apart): 2.690, 2.734, 2.746 GiB. Lowest: 2.690 GiB, or 1.310 GiB below the required 4.00 GiB.
+- The approved rule requires all three readings to reach at least 4.00 GiB. Stopped at Step 1. No workflow file was created or pushed, no GitHub Actions run was triggered, and no runner Pod was intentionally created.
+- Kubernetes context, cluster, ARC, runner resources, Docker runtime, and GitHub state were not rechecked after the failed gate. No Kubernetes or GitHub write occurred. Phase 7 remains pending.
+- Next: free host RAM manually, then retry Phase 6 from the three-reading memory gate. Do not reduce the 4.00 GiB threshold.
 
 ## Phase 7 — concurrency and maxRunners: PENDING
 
