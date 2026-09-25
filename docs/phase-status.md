@@ -1,8 +1,8 @@
 # Phase status
 
-The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-6 have passed; the first Phase 6 attempt failed at its original host memory gate, and the approved resource-gate retry passed. Phases 7-8 are pending. The complete queued-job-to-zero-runner-Pods proof remains required in Phase 6.
+The original goal in `prompts/00-goal.md` is the canonical plan: Phase 0 assessment, Phase 1 project structure, Phase 2 Minikube, Phase 3 ARC controller, Phase 4 GitHub authentication, Phase 5 RunnerScaleSet, Phase 6 one-job ephemeral lifecycle, Phase 7 concurrency/maxRunners, and Phase 8 cleanup/rebuild/final architecture. Supporting checks and retries below do not create or renumber phases. Phases 0-7 have passed after documented retries; the initial Phase 6 and Phase 7 memory-gate failures remain in their histories. Phase 8 is pending. The complete queued-job-to-zero-runner-Pods proof was demonstrated in Phase 6.
 
-The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The Phase 6 prompt is recorded in `prompts/09-phase-6-runner-validation.md`; `10-phase-7-concurrency.md` and `11-phase-8-cleanup-rebuild.md` remain reserved. No Phase 6 workflow or runner lifecycle test was performed during the earlier alignment update.
+The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set.md`. The Phase 6 prompt is recorded in `prompts/09-phase-6-runner-validation.md`; the Phase 7 prompt is recorded in `prompts/10-phase-7-concurrency.md`; `11-phase-8-cleanup-rebuild.md` remains reserved. No Phase 6 workflow or runner lifecycle test was performed during the earlier alignment update.
 
 ## Phase 0 — read-only assessment: PASS; readiness gaps recorded
 
@@ -199,7 +199,19 @@ The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set
 - Peak observed Minikube usage while the runner Pod was Running: 1.117 GiB/3 GiB (37.24%). After cleanup: 1.031 GiB/3 GiB. No OOMKilled or MemoryPressure=True; final node Ready and runner Pod count zero. The original Phase 6 queued-job-to-zero-runner-Pods goal was demonstrated. Full evidence: `arc/runners/cherry-local/validation/README.md` and local ignored `phase6-lifecycle.log`.
 - Next canonical phase: Phase 7 — concurrency and maxRunners behavior. It was not executed during Phase 6.
 
-## Phase 7 — concurrency and maxRunners: PENDING
+## Phase 7 — concurrency and maxRunners: FAIL at host memory gate
+
+- Three Windows available physical RAM readings, 10 seconds apart: 2.046, 2.049, and 1.983 GiB. Lowest: 1.983 GiB, 0.017 GiB below the approved 2.00 GiB minimum.
+- The third reading failed Step 1, so the Phase 7 attempt stopped. Docker limits/usage, node conditions, Kubernetes context, ARC state, and zero-runner state were not rechecked after this failure; prior Phase 6 findings remain historical.
+- No concurrency workflow was created, committed, pushed, or dispatched. No runner Pods were intentionally created, and no Kubernetes, Docker, ARC, GitHub, or Azure resource was changed.
+- Approved prompt and attempt result: `prompts/10-phase-7-concurrency.md`. Next: manually free RAM and retry Phase 7 from the three-reading safety gate. Phase 8 remains pending.
+
+## Phase 7 retry — concurrency and maxRunners: PASS
+
+- After Teams was closed, Windows available RAM readings were 3.756, 3.629, 3.660 GiB (minimum 3.629 GiB). Docker limits remained 3 CPUs/3072 MiB; pre-test Minikube usage 861.5 MiB/3 GiB; [Node][minikube] Ready and all pressure conditions False. Controller and listener healthy; runner count started at zero; [AutoscalingRunnerSet][cherry-local] retained min 0/max 2.
+- Manual-only matrix workflow `arc-concurrency-test.yml` was committed as `a89d977a522928ef520f867089ef9c88f847561f` and pushed. Exactly one workflow run `36119377153` created three jobs. Slots 1 and 3 ran concurrently while slot 2 was queued. ARC desired, EphemeralRunner, and runner Pod counts peaked at 2. After the first two jobs completed, ARC deregistered and deleted their ephemeral runners/Pods, created a third runner for slot 2, and completed that job. All three job and workflow conclusions were success.
+- The monitor recorded 146 observations; peak Minikube usage 1.137 GiB/3 GiB (37.90%). No OOMKilled, FailedScheduling, or MemoryPressure=True. Final EphemeralRunnerSet desired/current 0, EphemeralRunners 0, runner Pods 0, GitHub registered runners 0; node Ready with MemoryPressure=False. See `arc/runners/cherry-local/validation/phase7-concurrency.md` and locally retained ignored log.
+- Phase 8 remains pending and was not executed.
 
 ## Phase 8 — cleanup, rebuild, final architecture: PENDING
 
