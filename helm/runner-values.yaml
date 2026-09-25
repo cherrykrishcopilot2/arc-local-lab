@@ -1,0 +1,4 @@
+# Authentication and the dedicated test repository URL are supplied at runtime.
+runnerScaleSetName: cherry-local
+minRunners: 0
+maxRunners: 2

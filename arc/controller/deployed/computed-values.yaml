@@ -1,0 +1,34 @@
+COMPUTED VALUES:
+affinity: {}
+env: null
+flags:
+  logFormat: text
+  logLevel: debug
+  runnerMaxConcurrentReconciles: 2
+  updateStrategy: immediate
+fullnameOverride: ""
+image:
+  pullPolicy: IfNotPresent
+  repository: ghcr.io/actions/gha-runner-scale-set-controller
+  tag: ""
+imagePullSecrets: []
+labels: {}
+nameOverride: ""
+namespaceOverride: ""
+nodeSelector: {}
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+pprof: {}
+priorityClassName: ""
+replicaCount: 1
+resources: {}
+securityContext: {}
+serviceAccount:
+  annotations: {}
+  create: true
+  name: ""
+tolerations: []
+topologySpreadConstraints: []
+volumeMounts: []
+volumes: []

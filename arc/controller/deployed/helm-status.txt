@@ -1,0 +1,10 @@
+NAME: arc
+LAST DEPLOYED: Thu Sep 24 23:00:02 2026
+NAMESPACE: arc-systems
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Thank you for installing gha-runner-scale-set-controller.
+
+Your release is named arc.

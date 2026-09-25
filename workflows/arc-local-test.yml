@@ -1,0 +1,14 @@
+name: ARC local smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: cherry-local
+    steps:
+      - name: Check out the dedicated test repository
+        uses: actions/checkout@v4

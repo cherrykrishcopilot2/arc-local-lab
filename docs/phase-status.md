@@ -1,0 +1,117 @@
+# Phase status
+
+## Phase 0 — read-only assessment: PASS; readiness gaps recorded
+
+- Windows 11 Pro build 26100; PowerShell 7.6.5.
+- Intel Core Ultra 5 235U: 12 cores, 14 logical processors.
+- About 15.2 GiB RAM total and 2.28 GiB available at assessment; 394.43 GiB free on C:.
+- Hypervisor present and WSL 2.7.14.0 installed; Ubuntu and docker-desktop distributions stopped. Processor firmware virtualization field reported false and will need rechecking if cluster startup fails.
+- Docker Desktop 4.91.0 and Docker CLI 29.8.0 installed; Docker engine unavailable.
+- Git 2.55.0.windows.5 and kubectl client v1.36.1 installed.
+- Helm and Minikube not found.
+- No Kubernetes contexts, no current context, and no default Minikube profile found.
+- The user reviewed and accepted the assessment, then authorized Phase 1 only.
+
+## Phase 1 — workspace: PASS
+
+- Created the requested project tree, including documentation, version placeholders, Helm values, PowerShell scripts, and a manual workflow.
+- All seven PowerShell scripts and the data file parsed without errors.
+- All seven version pins remain UNRESOLVED.
+- Required YAML fields and indentation were checked statically; no YAML parser is installed, so full YAML parsing remains for a later phase.
+- Credential-pattern scan found no values. No kubeconfig or Minikube profile appeared, and Docker Desktop remained stopped.
+- No installation, service start, context change, Kubernetes or Helm write, Azure access, GitHub mutation, or credential creation was performed.
+
+## Phase 2A — Windows host prerequisites: PASS after readiness recheck
+
+- Before changes: 14.86 GiB total RAM, 2.10 GiB available.
+- Docker Desktop 4.91.0.239619 initially failed to start because sailor-ingest.sock could not be renamed. The user quit the error dialog and reopened Desktop. No reset or socket-file repair was performed.
+- Docker Linux engine is now healthy: client/server 29.8.0; docker version and docker info both exit 0.
+- Installed official stable Helm 3.22.0 and Minikube 1.39.0 from checksum-verified Windows amd64 assets in the per-user arc-local-lab bin directory; user PATH includes that directory.
+- versions.psd1 records actual installed host tool versions and official SHA-256 release-asset checksums. ARC chart versions remain unresolved for later phases.
+- At the initial Phase 2A close: 14.86 GiB total RAM, 1.76 GiB available; the original 5 GiB preflight gate failed.
+- Approved sizing revision: 3 CPUs, 3072 MiB Minikube memory, and a 4 GiB available-host-RAM gate (3 GiB cluster plus about 1 GiB headroom).
+- Readiness recheck: 14.86 GiB total RAM, 4.92 GiB available. Docker Desktop is running; Docker Linux engine 29.8.0 responds successfully. Helm 3.22.0 and Minikube 1.39.0 both exit 0. Phase 2B is ready for approval but was not executed.
+- No Minikube profile exists; kubeconfig remains absent. No cluster, namespace, ARC resource, Azure change, or GitHub credential was created.
+
+## Phase 2B initial attempt — local Minikube cluster: FAIL at memory preflight
+
+- Approved prompt saved verbatim in prompts/05-phase-2b-minikube.md before execution.
+- Read-only preflight passed at 5.00 GiB available RAM, Docker Linux engine healthy, Helm 3.22.0, Minikube 1.39.0, no current context, no profile, and no Minikube Docker container.
+- scripts/02-minikube.ps1 -Execute rechecked available RAM at 2.92 GiB and threw before the minikube start command. No cluster was created.
+- Five follow-up memory samples were 2.95, 2.95, 2.96, 2.92, and 2.87 GiB. The 4 GiB gate remains unmet.
+- Minikube profile directory contains no profile; kubeconfig remains absent. Phase 3 is not ready.
+
+## Phase 2B retry 1 — stable RAM gate: FAIL
+
+- Approved retry prompt saved in prompts/05a-phase-2b-minikube-retry.md before execution. Previous Phase 2B attempt remains Failed.
+- Docker Linux engine 29.8.0 healthy; Minikube 1.39.0; no profile, Minikube container, or current Kubernetes context before retry.
+- Stable RAM samples 10 seconds apart: 3.84, 3.92, 3.93 GiB. Lowest 3.84 GiB; shortfall to the 4 GiB minimum is about 0.16 GiB.
+- scripts/02-minikube.ps1 -Execute stopped before minikube start. Its shortfall message initially showed 0.00 GiB due a numeric overload; the reporting calculation was corrected and parsed without error.
+- Read-only follow-up: minikube status reported profile not found, no profile or Docker container exists, kubeconfig absent, context unset, Docker engine healthy. No Kubernetes version, node, namespaces, or system Pods are available to validate.
+- Phase 3 is not ready. The user must free RAM manually and approve another Phase 2B retry.
+
+## Phase 2B retry 2 — local Minikube cluster: PASS
+
+- Approved retry prompt saved in prompts/05b-phase-2b-minikube-retry-2.md. Both earlier Phase 2B attempts remain recorded as Failed.
+- Preflight: Docker Linux engine 29.8.0 healthy, Minikube v1.39.0, no profile, current context unset.
+- Stable available RAM readings 10 seconds apart: 5.18, 5.23, 6.71 GiB. Lowest 5.18 GiB; all passed the 4 GiB gate.
+- Ran `scripts/02-minikube.ps1 -Execute`, which executed `minikube start --profile=minikube --driver=docker --cpus=3 --memory=3072`. Immediately checked that current context was exactly `minikube`.
+- Validation: Minikube host, kubelet, API server Running; kubeconfig Configured. Profile `minikube` reports OK with Docker driver and one node.
+- Kubernetes server v1.37.0. [Node][minikube] is Ready. `default`, `kube-node-lease`, `kube-public`, and `kube-system` namespaces are Active. Eight kube-system Pods are 1/1 Running with zero restarts.
+- Startup warned of unreachable registry.k8s.io and the node was briefly NotReady at age 5 seconds. It became Ready; every requested read-only validation exited 0.
+- No ARC resources or lab namespaces created. Phase 3 is ready for separate approval and was not executed.
+
+## Phase 3 — ARC controller: PASS
+
+- Saved the approved Phase 3 prompt and artifact-retention addendum in `prompts/06-phase-3-arc-controller.md`.
+- Preflight: context `minikube`; Minikube host/kubelet/API server Running; [Node][minikube] Ready; Docker Linux engine 29.8.0 healthy; Helm 3.22.0; 1.78 GiB host RAM available.
+- Selected official stable `gha-runner-scale-set-controller` chart 0.14.2 (OCI digest `sha256:3081ba15c41f0aa791058dedd2a7406fece24c9aeaa94956c268e5099427a452`) and pinned it in `config/versions.psd1`.
+- Saved the unmodified upstream chart, complete default values, render including four CRDs, deployed manifest, Helm values and status, and README under `arc/controller/`.
+- The render had four ARC CRDs plus ServiceAccount, ClusterRole, ClusterRoleBinding, Role, RoleBinding, and Deployment. `--create-namespace` created [Namespace][arc-systems] separately.
+- Installed release `arc` with the pinned OCI chart and `--wait --timeout 5m`; Helm reports deployed. [Namespace][arc-systems] Active; [Deployment][arc-gha-rs-controller] 1/1 Available; [Pod][arc-gha-rs-controller-674cf6b948-hdbgc] 1/1 Running, zero restarts.
+- Controller ServiceAccount and RBAC present; four `actions.github.com/v1alpha1` CRDs and API resources available. Logs show startup and workers; Events show successful GHCR image pull.
+- No [Namespace][arc-runners], runner scale set, listener, ephemeral runner, or runner Pod. All 30 retained controller files passed a credential-shaped-value scan.
+- A final read-only `helm status` call initially failed because that PowerShell process did not have the per-user Helm bin directory on PATH. Repeating it with the directory added returned `deployed`; no Kubernetes write was attempted in either call.
+- Phase 4 is ready for separate approval and was not executed.
+
+## Safe session shutdown — PASS
+
+- Pre-shutdown context was exactly `minikube`; Minikube host, kubelet, and API server Running; [Node][minikube] Ready. [Deployment][arc-gha-rs-controller] 1/1 Available, its Pod 1/1 Running with zero restarts, Helm release `arc` deployed.
+- Ran `minikube stop --profile=minikube` and received `1 node stopped`. No delete, uninstall, namespace change, or ARC modification was performed.
+- Post-stop `minikube status --profile=minikube` reported host, kubelet, apiserver, and kubeconfig Stopped (exit code 7). Profile list still showed `minikube` Stopped; the Minikube Docker container existed but was exited.
+- The Minikube profile directory and kubeconfig file remain. The kubeconfig's context list is now empty and current context unset; kubeconfig was not manually edited. Verify `minikube` context after restarting the profile before any Kubernetes write.
+- No Docker containers were running. Used supported graceful `docker desktop stop` without `--force`; subsequent Desktop status could not retrieve a running engine (exit code 1) and Desktop/backend process count was zero.
+- All completed implementation phases remain Passed. Phase 4 was not executed.
+- NEXT: Phase 4 — GitHub authentication for the dedicated test repository, after restarting Docker Desktop and Minikube and re-verifying context.
+
+## Lab resume — PASS; Phase 4 authentication — WAITING FOR USER INPUT
+
+- Docker Linux engine 29.8.0 healthy. Preserved `minikube` profile was Stopped; resumed it with exactly `minikube start --profile=minikube`, with no changed sizing, driver, Kubernetes, or networking flags.
+- Minikube restored current kubeconfig context `minikube`. Host, kubelet, and API server Running; kubeconfig Configured; [Node][minikube] Ready. All eight kube-system Pods Running.
+- [Namespace][arc-systems] Active; Helm release `arc` deployed; four ARC CRDs retained. [Deployment][arc-gha-rs-controller] briefly showed 0/1 during startup, then 1/1 Available. Its Pod is 1/1 Running with two cold-start restarts. Previous controller logs show a temporary Kubernetes API timeout; current logs show normal controller startup.
+- Host available RAM after startup: 1.71 GiB. Phase 5 runner deployment is blocked until additional host memory is freed.
+- No dedicated test repository URL was explicitly supplied. Asked for its URL and confirmation that a fine-grained PAT has Administration: Read and write for that repository; did not request the token in chat.
+- Phase 4 stopped before any [Namespace][arc-runners], [Secret][arc-github-auth], runner configuration update, or runner scale set creation. Phase 5 was not executed.
+- Approved instruction and both resume/Phase 4 results are recorded in `prompts/07-phase-4-github-authentication.md`.
+
+## Phase 4 repository prerequisite — WAITING FOR GIT IDENTITY
+
+- Saved the approved repository setup instruction in `prompts/07a-phase-4-github-repository.md`.
+- `.gitignore` covers credential, token/PAT/key, kubeconfig, temporary, log, and local environment files. A review-term scan found only the approved prompt; a credential-shaped scan found zero matches.
+- Git 2.55.0.windows.5. Initial `git status` returned exit code 128 because the workspace had no repository, as expected. Ran `git init` and `git branch -M main` only in `C:\Users\CharanSaiM\arc-local-lab`.
+- Repository-local and inherited `git config user.name` and `git config user.email` were both missing. Stopped and requested a repository-local author identity. Global Git configuration was not changed.
+- No staging, commit, GitHub CLI check, remote, GitHub repository, push, runner-values URL update, ARC PAT, or Kubernetes Secret occurred.
+- Continue this prerequisite from the Git identity gate after the user responds. Phase 4 authentication and Phase 5 remain incomplete.
+
+## Phase 5 — cherry-local runner scale set: PENDING
+
+## Phase 6 — one-job runner lifecycle: PENDING
+
+## Phase 7 — concurrency and maxRunners: PENDING
+
+## Phase 8 — cleanup, rebuild, final architecture: PENDING
+
+
+
+
+

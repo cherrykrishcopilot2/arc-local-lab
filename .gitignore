@@ -1,0 +1,44 @@
+# Local credentials and environment
+.env
+.env.*
+environment/
+secrets/
+credentials/
+*.secret
+*.secrets
+*.token
+*.pat
+*.pem
+*.key
+*credential*.json
+*credential*.yaml
+*credential*.yml
+*secret*.json
+*secret*.yaml
+*secret*.yml
+
+# Kubernetes and Minikube local state or copied configs
+.kube/
+.minikube/
+kubeconfig
+kubeconfig.*
+*kubeconfig*
+*.kubeconfig
+*.kubeconfig.*
+local-state/
+
+# Temporary output and generated logs
+tmp/
+temp/
+*.tmp
+*.temp
+*.log
+logs/
+output/
+*.out
+*.err
+*.cred
+*.credentials
+*.pfx
+*.p12
+*.jwt
