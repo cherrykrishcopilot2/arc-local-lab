@@ -37,7 +37,7 @@ The controller and generated listener Pod run in [Namespace][arc-systems]. The s
 | 6 | One-job ephemeral runner lifecycle | Passed |
 | 7 | Concurrency and maxRunners | Passed |
 | 8 | Cleanup, rebuild, and final architecture | Deferred |
-| 9 | OpenTelemetry and ARC observability | Core passed; Prometheus passed; Grafana failed at 192Mi and retry blocked by host RAM |
+| 9 | OpenTelemetry and ARC observability | Passed; Grafana deployed with documented data gaps |
 
 Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures support these phases and do not change their numbering. Phases 6 and 7 proved the one-job lifecycle and the maxRunners=2 cap. Phase 8 cleanup is intentionally deferred. Phase 9 adds a small observability layer; see [observability](observability/README.md) for retained configuration and evidence.
 

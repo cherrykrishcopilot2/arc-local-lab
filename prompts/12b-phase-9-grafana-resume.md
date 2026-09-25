@@ -1,5 +1,5 @@
 # Phase 9 Grafana resume
-Status: Executed / stopped at Grafana RAM gate
+Status: Executed / Passed after RAM recovery
 Purpose: Resume from the failed Grafana revision with strict resource gates.
 
 ## Approved Prompt
@@ -1182,4 +1182,4 @@ DO NOT START ANOTHER PHASE.
 
 ## Result
 
-The preserved Minikube profile resumed. Grafana retry did not occur because two three-sample Windows RAM gates were below 2 GiB. Traceability documentation was backfilled from retained evidence.
+The preserved Minikube profile resumed. Two early three-sample Windows RAM gates failed below 2 GiB, so no upgrade ran then. A later gate passed at 3.524/3.544/3.581 GiB with Minikube 1.403 GiB/3 GiB. The 512Mi Recreate attempt failed at Helm revision 3 because old `rollingUpdate` fields conflicted with `Recreate` under server-side apply. A chart-supported zero-surge RollingUpdate succeeded as revision 4. Grafana, Prometheus and OTel Deployments reached 1/1; Grafana API, datasource proxy query and nine-panel dashboard passed. Custom lifecycle metric series remain absent in Prometheus. No second workflow was dispatched.

@@ -1,5 +1,20 @@
 # Optional local dashboard, with an admin password held only in a Kubernetes Secret.
 replicas: 1
+# Replace Grafana without a surge Pod in the 3 GiB local Minikube cluster.
+deploymentStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1
+# Grafana 13's first-run migrations exceeded the original 192Mi limit.
+# Hold liveness until startup succeeds and allow measured headroom.
+startupProbe:
+  httpGet:
+    path: /api/health
+    port: grafana
+  periodSeconds: 10
+  failureThreshold: 60
+  timeoutSeconds: 5
 rbac:
   create: false
 testFramework:
@@ -13,11 +28,11 @@ serviceAccount:
 automountServiceAccountToken: false
 resources:
   requests:
-    cpu: 25m
-    memory: 64Mi
+    cpu: 50m
+    memory: 128Mi
   limits:
-    cpu: 150m
-    memory: 192Mi
+    cpu: 250m
+    memory: 512Mi
 service:
   type: ClusterIP
 ingress:

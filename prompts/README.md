@@ -29,7 +29,7 @@ Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.
 | 09a-phase-6-runner-validation-retry.md | Revised Phase 6 single-runner resource gate and lifecycle retry | Passed |
 | 10-phase-7-concurrency.md | Canonical Phase 7: three-job concurrency and maxRunners=2 validation | Failed at host memory gate; no workflow triggered |
 | 10a-phase-7-concurrency-retry.md | Retry approved Phase 7 after closing Teams | Passed |
-| 12-phase-9-observability-opentelemetry.md | Phase 9 OpenTelemetry and ARC lifecycle observability | Core passed; Prometheus passed; Grafana attempt failed |
+| 12-phase-9-observability-opentelemetry.md | Phase 9 OpenTelemetry and ARC lifecycle observability | Passed; Grafana succeeded on later retry |
 | 12a-phase-9-helm4-side-by-side.md | Approved side-by-side Helm 4 amendment for OpenTelemetry only | Passed |
-| 12b-phase-9-grafana-resume.md | Resume Grafana from failed revision with resource gates | Stopped at Windows RAM gate; no 512Mi retry |
-| 12c-phase-traceability.md | Backfill actual execution history | Documentation completed; Grafana gate still failed |
+| 12b-phase-9-grafana-resume.md | Resume Grafana from failed revision with resource gates | Passed after RAM recovery and zero-surge rollout |
+| 12c-phase-traceability.md | Backfill actual execution history | Passed; Phase 9 record updated through Grafana success |

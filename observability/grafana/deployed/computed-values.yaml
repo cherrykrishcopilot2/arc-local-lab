@@ -1,0 +1,519 @@
+COMPUTED VALUES:
+admin:
+  existingSecret: grafana-admin
+  passwordKey: admin-password
+  userKey: admin-user
+adminUser: admin
+affinity: {}
+alerting: {}
+assertNoLeakedSecrets: true
+automountServiceAccountToken: false
+autoscaling:
+  behavior: {}
+  enabled: false
+  maxReplicas: 5
+  minReplicas: 1
+  targetCPU: "60"
+  targetMemory: ""
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  privileged: false
+  readOnlyRootFilesystem: true
+  seccompProfile:
+    type: RuntimeDefault
+createConfigmap: true
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - disableDeletion: false
+      editable: false
+      folder: ARC Local Lab
+      name: default
+      options:
+        path: /var/lib/grafana/dashboards/default
+      orgId: 1
+      type: file
+dashboards:
+  default:
+    arc-local-lifecycle:
+      json: |
+        {
+          "uid": "arc-local-lifecycle",
+          "title": "ARC local runner lifecycle",
+          "timezone": "Asia/Kolkata",
+          "schemaVersion": 42,
+          "version": 1,
+          "refresh": "15s",
+          "time": {"from": "now-6h", "to": "now"},
+          "panels": [
+            {"id": 1, "type": "stat", "title": "Active runner Pods", "description": "Live count from Kubernetes Pod phase telemetry; zero at idle.", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "count(k8s_pod_phase{exported_instance=~\"arc-runners.cherry-local-.*\"}) or vector(0)"}]},
+            {"id": 2, "type": "stat", "title": "Desired runner capacity", "description": "Instrumentation gap: this chart needs a periodic EphemeralRunnerSet desired-replicas exporter. No live series is emitted in Phase 9.", "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "arc_runner_desired_count"}]},
+            {"id": 3, "type": "timeseries", "title": "Runner Pod CPU", "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "k8s_pod_cpu_usage{exported_instance=~\"arc-runners.cherry-local-.*\"}"}]},
+            {"id": 4, "type": "timeseries", "title": "Runner Pod working-set memory", "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "bytes"}}, "targets": [{"refId": "A", "expr": "k8s_pod_memory_working_set_bytes{exported_instance=~\"arc-runners.cherry-local-.*\"}"}]},
+            {"id": 5, "type": "stat", "title": "Queue to job start", "description": "Workflow creation to job start approximation for the one Phase 9 run.", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_workflow_queue_to_job_start_seconds"}]},
+            {"id": 6, "type": "stat", "title": "Runner Pod startup", "gridPos": {"h": 6, "w": 6, "x": 6, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_pod_startup_seconds"}]},
+            {"id": 7, "type": "stat", "title": "Job duration", "gridPos": {"h": 6, "w": 6, "x": 12, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_job_duration_seconds"}]},
+            {"id": 8, "type": "stat", "title": "Cleanup observation upper bound", "description": "Late zero-Pod check after observer failure. This is an upper bound, not actual cleanup latency.", "gridPos": {"h": 6, "w": 6, "x": 18, "y": 6}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_cleanup_observed_seconds"}]},
+            {"id": 9, "type": "stat", "title": "Runner Pod lifetime", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 12}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}}, "targets": [{"refId": "A", "expr": "arc_runner_pod_lifetime_seconds"}]}
+          ]
+        }
+dashboardsConfigMaps: {}
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - access: proxy
+      isDefault: true
+      name: Prometheus
+      type: prometheus
+      uid: prometheus
+      url: http://prometheus-server.observability.svc.cluster.local
+defaultCurlOptions: -skf
+defaultShellOptions: eufo pipefail
+deploymentStrategy:
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1
+  type: RollingUpdate
+dnsConfig: {}
+downloadDashboards:
+  env: {}
+  envFromSecret: ""
+  envValueFrom: {}
+  resources: {}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
+downloadDashboardsImage:
+  pullPolicy: IfNotPresent
+  registry: docker.io
+  repository: curlimages/curl
+  sha: ""
+  tag: 8.22.0
+enableKubeBackwardCompatibility: false
+enableServiceLinks: true
+env: {}
+envFromConfigMaps: []
+envFromSecret: ""
+envFromSecrets: []
+envRenderSecret: {}
+envValueFrom: {}
+extraConfigmapMounts: []
+extraContainerVolumes: []
+extraContainers: ""
+extraEmptyDirMounts: []
+extraExposePorts: []
+extraInitContainers: []
+extraLabels: {}
+extraObjects: []
+extraSecretMounts: []
+extraVolumeMounts: []
+extraVolumes: []
+global:
+  imagePullSecrets: []
+goMemLimit:
+  enabled: true
+  factor: 0.9
+gossipPortName: gossip
+grafana.ini:
+  analytics:
+    check_for_updates: true
+  log:
+    mode: console
+  paths:
+    data: /var/lib/grafana/
+    logs: /var/log/grafana
+    plugins: /var/lib/grafana/plugins
+    provisioning: /etc/grafana/provisioning
+  plugins:
+    preinstall_auto_update: "false"
+  server:
+    domain: '{{ if (and .Values.ingress.enabled .Values.ingress.hosts) }}{{ tpl (.Values.ingress.hosts
+      | first) . }}{{ else if (and .Values.route.main.enabled .Values.route.main.hostnames)
+      }}{{ tpl (.Values.route.main.hostnames | first) . }}{{ else }}''''{{ end }}'
+  unified_storage:
+    index_path: /var/lib/grafana-search/bleve
+headlessService: false
+hostAliases: []
+image:
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+  registry: docker.io
+  repository: grafana/grafana
+  sha: ""
+  tag: '{{ .Chart.AppVersion }}-distroless'
+imageRenderer:
+  affinity: {}
+  automountServiceAccountToken: false
+  autoscaling:
+    behavior: {}
+    enabled: false
+    maxReplicas: 5
+    minReplicas: 1
+    targetCPU: "60"
+    targetMemory: ""
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    readOnlyRootFilesystem: true
+    seccompProfile:
+      type: RuntimeDefault
+  deploymentStrategy: {}
+  dnsConfig: {}
+  enabled: false
+  env:
+    HTTP_HOST: 0.0.0.0
+    XDG_CACHE_HOME: /tmp/.chromium
+    XDG_CONFIG_HOME: /tmp/.chromium
+  envValueFrom: {}
+  existingSecret: ""
+  extraConfigmapMounts: []
+  extraSecretMounts: []
+  extraVolumeMounts: []
+  extraVolumes: []
+  grafanaProtocol: http
+  grafanaSubPath: ""
+  healthcheckPath: /healthz
+  hostAliases: []
+  image:
+    pullPolicy: Always
+    pullSecrets: []
+    registry: docker.io
+    repository: grafana/grafana-image-renderer
+    sha: ""
+    tag: latest
+  networkPolicy:
+    extraIngressSelectors: []
+    limitEgress: false
+    limitIngress: true
+  nodeSelector: {}
+  podAnnotations: {}
+  podPortName: http
+  priorityClassName: ""
+  renderingCallbackURL: ""
+  replicas: 1
+  resources: {}
+  revisionHistoryLimit: 10
+  securityContext: {}
+  serverURL: ""
+  service:
+    appProtocol: ""
+    enabled: true
+    port: 8081
+    portName: http
+    targetPort: 8081
+  serviceAccountName: ""
+  serviceMonitor:
+    enabled: false
+    labels: {}
+    path: /metrics
+    relabelings: []
+    scheme: http
+    targetLabels: []
+    tlsConfig: {}
+  token: ""
+  tolerations: []
+ingress:
+  annotations: {}
+  enabled: false
+  extraPaths: []
+  hosts:
+  - chart-example.local
+  labels: {}
+  path: /
+  pathType: Prefix
+  tls: []
+initChownData:
+  enabled: false
+  image:
+    pullPolicy: IfNotPresent
+    registry: docker.io
+    repository: library/busybox
+    sha: ""
+    tag: 1.38.0
+  resources: {}
+  securityContext:
+    capabilities:
+      add:
+      - CHOWN
+      - DAC_OVERRIDE
+      drop:
+      - ALL
+    readOnlyRootFilesystem: false
+    runAsNonRoot: false
+    runAsUser: 0
+    seccompProfile:
+      type: RuntimeDefault
+ldap:
+  config: ""
+  enabled: false
+  existingSecret: ""
+lifecycleHooks: {}
+listenerSet:
+  main:
+    annotations: {}
+    apiVersion: gateway.networking.k8s.io/v1
+    enabled: false
+    labels: {}
+    listeners: []
+    parentRef: {}
+livenessProbe:
+  failureThreshold: 10
+  httpGet:
+    path: /api/health
+    port: grafana
+  initialDelaySeconds: 60
+  timeoutSeconds: 30
+namespaceOverride: ""
+networkPolicy:
+  allowExternal: true
+  egress:
+    blockDNSResolution: false
+    enabled: false
+    ports: []
+    to: []
+  enabled: false
+  explicitIpBlocks: []
+  explicitNamespacesSelector: {}
+  ingress: true
+nodeSelector: {}
+notifiers: {}
+persistence:
+  accessModes:
+  - ReadWriteOnce
+  disableWarning: false
+  enabled: false
+  extraPvcLabels: {}
+  finalizers:
+  - kubernetes.io/pvc-protection
+  inMemory:
+    enabled: false
+  lookupVolumeName: true
+  persistentVolumeClaimRetentionPolicy: {}
+  size: 10Gi
+  type: pvc
+  volumeName: ""
+plugins: []
+podDisruptionBudget: {}
+podPortName: grafana
+rbac:
+  create: false
+  extraClusterRoleRules: []
+  extraRoleRules: []
+  namespaced: false
+  namespaces: []
+  pspEnabled: false
+  pspUseAppArmor: false
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: grafana
+replicas: 1
+resources:
+  limits:
+    cpu: 250m
+    memory: 512Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+revisionHistoryLimit: 10
+route:
+  main:
+    additionalRules: []
+    annotations: {}
+    apiVersion: gateway.networking.k8s.io/v1
+    enabled: false
+    filters: []
+    hostnames: []
+    httpsRedirect: false
+    kind: HTTPRoute
+    labels: {}
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    parentRefs: []
+    sessionPersistence: {}
+    timeouts: {}
+securityContext:
+  fsGroup: 472
+  runAsGroup: 472
+  runAsNonRoot: true
+  runAsUser: 472
+service:
+  annotations: {}
+  appProtocol: ""
+  enabled: true
+  ipFamilies: []
+  ipFamilyPolicy: ""
+  labels: {}
+  loadBalancerClass: ""
+  loadBalancerIP: ""
+  loadBalancerSourceRanges: []
+  port: 80
+  portName: service
+  sessionAffinity: ""
+  targetPort: 3000
+  trafficDistribution: ""
+  type: ClusterIP
+serviceAccount:
+  automountServiceAccountToken: false
+  create: false
+  labels: {}
+  name: ""
+  nameTest: ""
+serviceMonitor:
+  basicAuth: {}
+  enabled: false
+  labels: {}
+  metricRelabelings: []
+  path: /metrics
+  relabelings: []
+  scheme: http
+  targetLabels: []
+  tlsConfig: {}
+shadowBundledPlugins: false
+shareProcessNamespace: false
+sidecar:
+  alerts:
+    enabled: false
+    env: {}
+    envValueFrom: {}
+    extraMounts: []
+    initAlerts: false
+    label: grafana_alert
+    labelValue: ""
+    reloadURL: http://localhost:3000/api/admin/provisioning/alerting/reload
+    resource: both
+    resourceName: ""
+    sizeLimit: ""
+    skipReload: false
+    watchMethod: WATCH
+  dashboards:
+    SCProvider: true
+    enabled: false
+    env: {}
+    envValueFrom: {}
+    extraMounts: []
+    folder: /tmp/dashboards
+    initDashboards: false
+    label: grafana_dashboard
+    labelValue: ""
+    provider:
+      allowUiUpdates: false
+      disableDelete: false
+      folder: ""
+      folderUid: ""
+      foldersFromFilesStructure: false
+      name: sidecarProvider
+      orgid: 1
+      type: file
+    reloadURL: http://localhost:3000/api/admin/provisioning/dashboards/reload
+    resource: both
+    resourceName: ""
+    sizeLimit: ""
+    skipReload: false
+    watchMethod: WATCH
+  datasources:
+    enabled: false
+    env: {}
+    envValueFrom: {}
+    extraMounts: []
+    initDatasources: false
+    label: grafana_datasource
+    labelValue: ""
+    reloadURL: http://localhost:3000/api/admin/provisioning/datasources/reload
+    resource: both
+    resourceName: ""
+    sizeLimit: ""
+    skipReload: false
+    watchMethod: WATCH
+  enableUniqueFilenames: false
+  image:
+    registry: quay.io
+    repository: kiwigrid/k8s-sidecar
+    sha: ""
+    tag: 2.11.2
+  imagePullPolicy: IfNotPresent
+  livenessProbe: {}
+  notifiers:
+    enabled: false
+    env: {}
+    extraMounts: []
+    initNotifiers: false
+    label: grafana_notifier
+    labelValue: ""
+    reloadURL: http://localhost:3000/api/admin/provisioning/notifications/reload
+    resource: both
+    resourceName: ""
+    sizeLimit: ""
+    skipReload: false
+    watchMethod: WATCH
+  plugins:
+    enabled: false
+    env: {}
+    extraMounts: []
+    initPlugins: false
+    label: grafana_plugin
+    labelValue: ""
+    reloadURL: http://localhost:3000/api/admin/provisioning/plugins/reload
+    resource: both
+    resourceName: ""
+    sizeLimit: ""
+    skipReload: false
+    watchMethod: WATCH
+  readinessProbe: {}
+  resources: {}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
+smtp:
+  existingSecret: ""
+  passwordKey: password
+  userKey: user
+startupProbe:
+  failureThreshold: 60
+  httpGet:
+    path: /api/health
+    port: grafana
+  periodSeconds: 10
+  timeoutSeconds: 5
+testFramework:
+  containerSecurityContext: {}
+  enabled: false
+  image:
+    registry: docker.io
+    repository: bats/bats
+    tag: 1.14.0
+  imagePullPolicy: IfNotPresent
+  resources: {}
+  securityContext: {}
+tolerations: []
+topologySpreadConstraints: []
+useStatefulSet: false
+verticalPodAutoscaler:
+  controlledResources:
+    cpu: true
+    memory: true
+  enabled: false
+  maxAllowed:
+    cpu: 1000m
+    memory: 1Gi
+  minAllowed:
+    cpu: 25m
+    memory: 128Mi
+  updateMode: "Off"
