@@ -178,7 +178,7 @@ The approved Phase 5 installation record is `prompts/08-phase-5-runner-scale-set
 
 ## Goal alignment check — PASS
 
-- The original `prompts/00-goal.md` remains the canonical eight-phase implementation plan. The final proof still requires one successful GitHub job, one ephemeral runner Pod, deregistration, Pod deletion, and a return to zero runner Pods.
+- The original `prompts/00-goal.md` remains the canonical Phase 0-8 implementation plan. The final proof still requires one successful GitHub job, one ephemeral runner Pod, deregistration, Pod deletion, and a return to zero runner Pods.
 - Corrected the Phase 5 installation prompt path to `prompts/08-phase-5-runner-scale-set.md`; the prior `09` filename is no longer used. Supporting Phase 5 readiness, retry, and diagnostic records remain unchanged. The Phase 6, 7, and 8 prompt filenames are reserved as `09`, `10`, and `11` respectively.
 - Phase 5 had already passed before this documentation correction. The scale set was not reinstalled, no Kubernetes resource was changed, and Phase 6 was not executed.
 

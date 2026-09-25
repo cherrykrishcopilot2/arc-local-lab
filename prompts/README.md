@@ -1,6 +1,6 @@
 # Approved phase prompts
 
-The original goal in `00-goal.md` is the canonical eight-phase implementation plan. Each prompt file has a status and, after its phase runs, a result. Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures are supporting records, not additional phases. Files for future phases are created only when their instructions are provided and approved.
+The original goal in `00-goal.md` is the canonical Phase 0-8 implementation plan. Each prompt file has a status and, after its phase runs, a result. Readiness checks, retries, diagnostics, repository setup, and shutdown/resume procedures are supporting records, not additional phases. Files for future phases are created only when their instructions are provided and approved.
 
 Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.md`, `09-phase-6-runner-validation.md`, `10-phase-7-concurrency.md`, and `11-phase-8-cleanup-rebuild.md`. The Phase 6-8 names are reserved; their prompts have not been supplied or executed.
 
