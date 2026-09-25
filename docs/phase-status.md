@@ -140,6 +140,14 @@
 - Initial `gh` command lookup failed because the tool's PATH lacked GitHub CLI; retrying its absolute installed path succeeded. An ad hoc shortfall calculation initially printed 1.00 GiB due an integer overload; corrected result is 0.61 GiB. No persistent script was changed.
 - Saved the exact approved readiness prompt and result in `prompts/08-phase-5-readiness.md`. No Helm install, Kubernetes write, ARC runner resource, or GitHub workflow was executed. Phase 5 installation remains pending separate approval after the RAM gate passes.
 
+## Phase 5 readiness retry — FAIL
+
+- Policy update: the prior 5 GiB preferred target is removed. The approved gate is now **three available-host-RAM readings, 10 seconds apart, each at least 4.00 GiB**. Minikube CPU and memory allocations are unchanged.
+- Readings: 3.263, 3.349, and 3.385 GiB. Lowest 3.263 GiB; shortfall from 4.00 GiB is 0.737 GiB.
+- The memory gate failed, so the conditional Kubernetes, ARC, Secret, runner-resource, and GitHub checks were not repeated. Their earlier results remain recorded above; no current-state claim is inferred from them.
+- No Kubernetes, Docker, Minikube, ARC controller, Secret, Helm release, or GitHub state was changed. Phase 5 installation was not executed and is not ready.
+- The approved policy update and retry result are recorded in `prompts/08a-phase-5-readiness-retry.md`. The earlier failed readiness history remains intact.
+
 ## Phase 5 — cherry-local runner scale set: PENDING
 
 ## Phase 6 — one-job runner lifecycle: PENDING

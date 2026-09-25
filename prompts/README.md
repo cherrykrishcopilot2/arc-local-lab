@@ -19,4 +19,5 @@ This directory preserves the user's approved instructions as supplied in this Co
 | 07b-phase-4-github-repository-create.md | Continue identity setup and publish private test repository | Passed |
 | 07c-phase-4-github-auth-secret.md | Create ARC GitHub authentication Secret securely | Passed |
 | 08-phase-5-readiness.md | Read-only readiness gate for runner scale set installation | Failed at stable RAM gate |
+| 08a-phase-5-readiness-retry.md | Revised 4 GiB-only RAM gate and readiness retry | Failed at RAM gate |
 
