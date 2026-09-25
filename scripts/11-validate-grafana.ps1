@@ -1,4 +1,5 @@
 # Read-only Grafana API check. The admin password stays in memory and is not printed.
+param([int]$LocalPort = 13000)
 $ErrorActionPreference = 'Stop'
 $command = Get-Command kubectl -ErrorAction SilentlyContinue
 if ($command) { $kubectl = $command.Source }
@@ -14,13 +15,13 @@ $deployment = (& $kubectl get deployment grafana -n observability -o json) -join
 if ($LASTEXITCODE -ne 0 -or [int]$deployment.status.availableReplicas -ne 1) { throw 'Grafana Deployment is not Available' }
 
 $forward = Start-Process -FilePath $kubectl -ArgumentList @(
-    'port-forward','--namespace=observability','service/grafana','13000:80','--address=127.0.0.1'
+    'port-forward','--namespace=observability','service/grafana',"${LocalPort}:80",'--address=127.0.0.1'
 ) -WindowStyle Hidden -PassThru
 try {
     $health = $null
     for ($i=0; $i -lt 30; $i++) {
         if ($forward.HasExited) { throw 'Grafana port-forward exited' }
-        try { $health = Invoke-RestMethod -Uri 'http://127.0.0.1:13000/api/health' -TimeoutSec 3; break }
+        try { $health = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/health" -TimeoutSec 3; break }
         catch { Start-Sleep -Seconds 1 }
     }
     if (-not $health -or $health.database -ne 'ok') { throw 'Grafana health API did not report database=ok' }
@@ -31,18 +32,21 @@ try {
     $password = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded))
     $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("admin:$password"))
     $headers = @{ Authorization = "Basic $basic" }
-    $source = Invoke-RestMethod -Uri 'http://127.0.0.1:13000/api/datasources/uid/prometheus' -Headers $headers -TimeoutSec 10
-    $dashboard = Invoke-RestMethod -Uri 'http://127.0.0.1:13000/api/dashboards/uid/arc-local-lifecycle' -Headers $headers -TimeoutSec 10
+    $source = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/uid/prometheus" -Headers $headers -TimeoutSec 10
+    $dashboard = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/dashboards/uid/arc-local-lifecycle" -Headers $headers -TimeoutSec 10
     if ($source.name -ne 'Prometheus' -or $source.type -ne 'prometheus' -or $source.url -ne 'http://prometheus-server.observability.svc.cluster.local') {
         throw 'Provisioned Prometheus datasource mismatch'
     }
     $query = [uri]::EscapeDataString('up{job="otel-collector"}')
-    $proxied = Invoke-RestMethod -Uri "http://127.0.0.1:13000/api/datasources/proxy/uid/prometheus/api/v1/query?query=$query" -Headers $headers -TimeoutSec 10
+    $proxied = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/proxy/uid/prometheus/api/v1/query?query=$query" -Headers $headers -TimeoutSec 10
     if ($proxied.status -ne 'success' -or @($proxied.data.result).Count -lt 1) {
         throw 'Grafana cannot query its Prometheus datasource'
     }
-    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 9 -or
+    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 37 -or
         $dashboard.dashboard.timezone -ne 'Asia/Kolkata') { throw 'Provisioned dashboard mismatch' }
+    $expectedSections = @('1. DEMAND','2. CAPACITY','3. PERFORMANCE','4. RESOURCES','5. RELIABILITY','6. USAGE','7. FINOPS')
+    $actualSections = @($dashboard.dashboard.panels | Where-Object { $_.type -eq 'row' } | ForEach-Object { $_.title })
+    if (($actualSections -join '|') -ne ($expectedSections -join '|')) { throw 'BRD dashboard sections mismatch' }
     [pscustomobject]@{
         GrafanaVersion = $health.version
         Database = $health.database

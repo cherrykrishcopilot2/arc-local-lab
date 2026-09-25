@@ -40,11 +40,11 @@ GitHub workflow -> ARC listener -> [Pod][ephemeral runner]
                                 debug exporter
                                        |
                                        +-> [Deployment][prometheus-server] (installed)
-                                       +-> Grafana (Helm revision 4 deployed; Deployment 1/1)
+                                       +-> Grafana (Helm revision 6 deployed; Deployment 1/1)
 ```
 
 [Namespace][observability] contains the Collector. [Deployment][otel-collector] runs one Collector [Pod][otel-collector]. [ServiceAccount][otel-collector] and a read-only [ClusterRole]/[ClusterRoleBinding] allow Kubernetes telemetry collection. [ConfigMap][otel-collector] holds the pipeline configuration. [Service][otel-collector] exposes cluster-local OTLP and, when enabled, the processed metrics endpoint. The PowerShell observer maps one GitHub job to its ARC runner and Pod, then submits non-secret lifecycle data through OTLP.
 
 Phase 8 cleanup/rebuild is deferred. No Azure or AKS resource is part of this local architecture.
 
-Prometheus stores the Collector's exported Kubernetes metrics in ephemeral local storage. The initial Grafana Secret request was rejected, but the Secret was created later. Grafana revisions 1 and 2 were OOMKilled at 192Mi; revision 3 failed on a Deployment strategy conflict. Revision 4 deployed with 512Mi and zero-surge replacement. Grafana's datasource can query Prometheus and its nine-panel dashboard loads. Most lifecycle panels have no current series because custom gauges were sent before Prometheus existed and no second workflow was dispatched.
+Prometheus stores the Collector's exported Kubernetes and custom local POC metrics in ephemeral local storage. The initial Grafana Secret request was rejected, but the Secret was created later. Grafana revisions 1 and 2 were OOMKilled at 192Mi; revision 3 failed on a Deployment strategy conflict. Revision 4 deployed with 512Mi and zero-surge replacement. Revision 5 provisioned the seven-section, 37-panel BRD dashboard in the same Deployment. Six idle ARC state gauges and ten labeled historical replay metrics are queryable. Runner Pod CPU/memory panels have no series while the Pod is absent, and enterprise-only costs are explicitly unavailable. No second workflow was dispatched.
