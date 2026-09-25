@@ -1,0 +1,22 @@
+name: ARC Local Runner Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-arc-runner:
+    runs-on: cherry-local
+    timeout-minutes: 10
+    steps:
+      - name: Validate ephemeral ARC runner
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.info(`Runner name: ${process.env.RUNNER_NAME}`);
+            core.info(`Runner OS: ${process.env.RUNNER_OS}`);
+            core.info(`Runner arch: ${process.env.RUNNER_ARCH}`);
+            await new Promise(resolve => setTimeout(resolve, 15000));
+            core.info('ARC ephemeral runner validation completed successfully');
