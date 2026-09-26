@@ -33,3 +33,19 @@ Do not copy the local kubelet TLS verification exception into AKS. Use a trusted
 | Alerts and intervention | Candidate catalog only; no numerical BRD thresholds or alert routing. | Define SLOs, PagerDuty ownership, incident/runbook links, change/audit events and intervention tracking. | ENTERPRISE CONFIGURATION REQUIRED. |
 
 Local CPU examples use CPU = vCPU: `50m = 0.05 CPU = 0.05 vCPU`, `250m = 0.25 CPU = 0.25 vCPU`. Memory examples: `128Mi ≈ 134 MB ≈ 0.13 GB`, `512Mi ≈ 537 MB ≈ 0.54 GB`. Local chart/resource choices are not AKS sizing recommendations. No Azure, AKS, GHES or Honeywell system was accessed in this extension.
+
+## Phase 9H update: native ARC metric route
+
+The later approved Phase 9H enabled native metrics, superseding the earlier local limitation about no ARC endpoint. The proven local route is:
+
+```text
+Dedicated GitHub test repository
+  → ARC controller/listener on Minikube, cluster-internal /metrics
+  → OTel Kubernetes Pod discovery (10 s), existing processors/exporter :8889
+  → ephemeral Prometheus (2 h / 100 MB)
+  → local Grafana native ARC dashboard
+```
+
+Honeywell's analogous design would start with approved GitHub Enterprise/GHES runners, enterprise ARC controller and listener, an approved OTel/scraper deployment, durable Prometheus-compatible storage, governed Grafana and ownership for demand, capacity, reliability, performance, resource, usage and FinOps views. Native `gha_*` metrics should lead ARC state and aggregate jobs; Kubernetes telemetry supplies Pod CPU/memory and Events; approved GitHub/event correlation supplies exact workflow → runner identity and cleanup. The local dashboard's 60 panels are a POC contract, not production thresholds or sizing.
+
+Measured exceptions: `gha_registered_runners` remained 1 after GitHub runner API and Kubernetes returned zero, so enterprise cleanup alerts must not rely on that gauge alone without version-specific validation. The one-run native histograms have count 1 and cannot support SLO percentiles. Additional gaps remain exact queue wait, durable failure denominator, project/team attribution and cost source. Enterprise deployment must replace the local PAT with approved auth, Minikube with managed cluster policy, the Minikube-only kubelet TLS exception with trusted TLS, ephemeral Prometheus with durable storage, local Grafana with managed access, and the one-shot PowerShell observer with governed continuous correlation. Azure cost data and PagerDuty routing were **not** accessed or configured locally.

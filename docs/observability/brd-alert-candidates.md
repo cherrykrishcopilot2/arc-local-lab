@@ -17,3 +17,19 @@ These are design candidates, not active alert rules. The supplied BRD gives no n
 | Cleanup stuck | Completed job retains registered ephemeral runner or Pod beyond objective. | Current 177.374 s is a late **upper bound**, not exact cleanup; requires precise timestamps and repeat observations. | THRESHOLD TO BE DEFINED |
 
 Promote a candidate only after defining ownership, exact timestamps, denominator, deduplication, evaluation window, suppression rules and a response runbook. Enterprise PagerDuty routing requires separate approval and configuration; this local lab did not configure it.
+
+## Phase 9H native metric candidates and reliability note
+
+The earlier table records the BRD-extension state at that time. Phase 9H later exposed native ARC metrics. The following are still **candidates only**; every threshold and evaluation window is **THRESHOLD TO BE DEFINED**.
+
+| Candidate | Native or Kubernetes signal | Current evidence and qualification | Threshold |
+|---|---|---|---|
+| Failed ephemeral runner | `gha_controller_failed_ephemeral_runners > 0` | Idle and one successful job both reported zero; distinguish runner failure from job failure. | THRESHOLD TO BE DEFINED |
+| Missing listener | `gha_controller_running_listeners` below expected | One listener was observed; correlate with listener Pod health. | THRESHOLD TO BE DEFINED |
+| Capacity lag | `gha_desired_runners` above `gha_controller_running_ephemeral_runners` for a sustained window | Both moved during one run; define wait and suppress startup transients. Do **not** rely on stale `gha_registered_runners` as the sole denominator. | THRESHOLD TO BE DEFINED |
+| Busy at max | `gha_busy_runners` versus `gha_max_runners` | Maximum 2 was visible; 3-second samples did not catch a nonzero busy gauge during the one job. Validate at load before alerting. | THRESHOLD TO BE DEFINED |
+| Startup latency | `gha_job_startup_duration_seconds_bucket` | One observed sample of 13 s; insufficient sample size for meaningful percentile. | THRESHOLD TO BE DEFINED |
+| Job result trend | `gha_completed_jobs_total{job_result=...}` / `gha_started_jobs_total` | One succeeded job; counters reset with listener Pod and new labels can appear at 1 before a baseline scrape. | THRESHOLD TO BE DEFINED |
+| OOMKilled / FailedScheduling | Kubernetes Pod state and Events | Collector already ingests Kubernetes events; establish deduplication and ownership. | THRESHOLD TO BE DEFINED |
+
+**Registration-gauge caveat:** after run `36222877263`, GitHub API and Kubernetes runner counts were zero but the native `gha_registered_runners` gauge remained 1 beyond three minutes. Treat it as diagnostic until the behavior is understood in the enterprise-selected ARC version. No alert rule or PagerDuty integration was installed in this lab.

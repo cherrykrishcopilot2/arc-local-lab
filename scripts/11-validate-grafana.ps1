@@ -15,6 +15,11 @@ already uses the default 13000 port-forward.
 
 .EXAMPLE
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\11-validate-grafana.ps1 -LocalPort 13001
+
+.NOTES
+Read-only Kubernetes and Grafana API checks. The existing admin Secret is
+decoded only in process memory; the temporary localhost port-forward is
+stopped in the finally block. No credential is printed or saved.
 #>
 param([int]$LocalPort = 13000)
 $ErrorActionPreference = 'Stop'
@@ -56,15 +61,18 @@ try {
     if ($source.name -ne 'Prometheus' -or $source.type -ne 'prometheus' -or $source.url -ne 'http://prometheus-server.observability.svc.cluster.local') {
         throw 'Provisioned Prometheus datasource mismatch'
     }
-    $query = [uri]::EscapeDataString('up{job="otel-collector"}')
-    # Query *through Grafana* to prove its configured Prometheus datasource works.
+    $query = [uri]::EscapeDataString('gha_max_runners{repository="arc-local-lab"}')
+    # Query *through Grafana* for a native ARC metric. The current lab max is 2;
+    # a missing series here means a break somewhere in ARC → OTel → Prometheus.
     $proxied = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/proxy/uid/prometheus/api/v1/query?query=$query" -Headers $headers -TimeoutSec 10
-    if ($proxied.status -ne 'success' -or @($proxied.data.result).Count -lt 1) {
-        throw 'Grafana cannot query its Prometheus datasource'
+    if ($proxied.status -ne 'success' -or @($proxied.data.result).Count -ne 1 -or
+        [double]$proxied.data.result[0].value[1] -ne 2) {
+        throw 'Grafana cannot query the native ARC max-runners metric'
     }
-    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 37 -or
+    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 60 -or
         $dashboard.dashboard.timezone -ne 'Asia/Kolkata') { throw 'Provisioned dashboard mismatch' }
-    $expectedSections = @('1. DEMAND','2. CAPACITY','3. PERFORMANCE','4. RESOURCES','5. RELIABILITY','6. USAGE','7. FINOPS')
+    $expectedSections = @('1. DEMAND','2. CAPACITY','3. PERFORMANCE','4. RESOURCES','5. RELIABILITY','6. USAGE','7. FINOPS',
+        '8. ARC NATIVE CONTROL PLANE','9. ARC NATIVE DEMAND AND CAPACITY','10. ARC NATIVE JOBS AND LATENCY')
     $actualSections = @($dashboard.dashboard.panels | Where-Object { $_.type -eq 'row' } | ForEach-Object { $_.title })
     if (($actualSections -join '|') -ne ($expectedSections -join '|')) { throw 'BRD dashboard sections mismatch' }
     [pscustomobject]@{
@@ -72,6 +80,7 @@ try {
         Database = $health.database
         Datasource = $source.name
         DatasourceQuery = $proxied.status
+        NativeMaxRunners = [double]$proxied.data.result[0].value[1]
         Dashboard = $dashboard.dashboard.title
         Panels = @($dashboard.dashboard.panels).Count
         Timezone = $dashboard.dashboard.timezone

@@ -28,15 +28,15 @@ $sourceReplay = '{source="phase9-validation-replay"}'
 # panel. The source label prevents replay points from appearing as live ARC data.
 $sections = @(
     @{ Name='1. DEMAND'; Items=@(
-        @{Title='Provisioning capacity proxy';Metric='arc_runners_provisioning';Query="arc_runners_provisioning$sourceLive";Unit='short';Meaning='Pending ephemeral runners, not the number of queued GitHub jobs.';Idle='0';Active='May rise while ARC provisions.'},
+        @{Title='Provisioning capacity proxy';Metric='gha_controller_pending_ephemeral_runners';Query='sum(gha_controller_pending_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='Native ARC pending ephemeral runners, not the number of queued GitHub jobs.';Idle='0';Active='May rise while ARC provisions.'},
         @{Title='Workflow creation to job start [REPLAY]';Metric='arc_workflow_queue_to_job_start_seconds';Query="arc_workflow_queue_to_job_start_seconds$sourceReplay";Unit='s';Meaning='15 s proxy from one retained run; not exact queue wait.';Idle='Historical replay remains visible.';Active='Requires a newly observed run.'},
         @{Title='Queued GitHub jobs';Gap='NOT CURRENTLY COLLECTED: exact queued-job count and queue wait need GitHub job timestamps or native ARC queue telemetry.'}
     )},
     @{ Name='2. CAPACITY'; Items=@(
-        @{Title='Desired runners';Metric='arc_runners_desired';Query="arc_runners_desired$sourceLive";Unit='short';Meaning='EphemeralRunnerSet desired replicas.';Idle='0';Active='Rises with demand.'},
-        @{Title='Current runners';Metric='arc_runners_current';Query="arc_runners_current$sourceLive";Unit='short';Meaning='AutoscalingRunnerSet current count.';Idle='0';Active='Rises after provisioning.'},
+        @{Title='Desired runners';Metric='gha_desired_runners';Query='sum(gha_desired_runners{repository="arc-local-lab"})';Unit='short';Meaning='Native listener desired runner capacity.';Idle='0';Active='Rises with demand.'},
+        @{Title='Current runners';Metric='gha_controller_running_ephemeral_runners';Query='sum(gha_controller_running_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='Native controller count of running ephemeral runners; verify GitHub registration separately.';Idle='0';Active='Rises while an ephemeral runner is running.'},
         @{Title='Ready runner Pods';Metric='arc_runners_active';Query="arc_runners_active$sourceLive";Unit='short';Meaning='Ready/Running runner Pods, not GitHub busy state.';Idle='0';Active='Can rise while a Pod is ready.'},
-        @{Title='Provisioning runners';Metric='arc_runners_provisioning';Query="arc_runners_provisioning$sourceLive";Unit='short';Meaning='ARC pending ephemeral runner proxy.';Idle='0';Active='May rise before Pod readiness.'},
+        @{Title='Provisioning runners';Metric='gha_controller_pending_ephemeral_runners';Query='sum(gha_controller_pending_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='Native controller pending ephemeral runners.';Idle='0';Active='May rise before Pod readiness.'},
         @{Title='Terminating runner Pods';Metric='arc_runners_terminating';Query="arc_runners_terminating$sourceLive";Unit='short';Meaning='Runner Pods with a deletion timestamp.';Idle='0';Active='May briefly rise on cleanup.'},
         @{Title='Active runner Pod objects';Metric='arc_runner_pods_active';Query="arc_runner_pods_active$sourceLive";Unit='short';Meaning='Nonterminating runner Pods.';Idle='0';Active='Rises during job lifecycle.'},
         @{Title='Max concurrent Pods [REPLAY]';Metric='arc_runner_pods_max_concurrent';Query="arc_runner_pods_max_concurrent$sourceReplay";Unit='short';Meaning='Observed maximum of one historical run.';Idle='Historical replay remains visible.';Active='Requires new observation.'}
@@ -56,13 +56,13 @@ $sections = @(
         @{Title='Runner utilization / saturation';Gap='NOT CURRENTLY COLLECTED: runner CPU/memory requests and limits are absent; GitHub busy state is also not captured.'}
     )},
     @{ Name='5. RELIABILITY'; Items=@(
-        @{Title='Completed jobs [REPLAY]';Metric='arc_jobs_completed_total';Query="arc_jobs_completed_total$sourceReplay";Unit='short';Meaning='One completed job in the retained run; not a global total.';Idle='Historical one remains visible.';Active='New aggregation required.'},
+        @{Title='Completed jobs since listener start';Metric='gha_completed_jobs_total';Query='sum(gha_completed_jobs_total{repository="arc-local-lab"})';Unit='short';Meaning='Native listener counter since Pod start. Resets on replacement; completed does not necessarily mean succeeded.';Idle='NO SERIES until observed job.';Active='Increases with completed jobs.'},
         @{Title='Failed jobs [REPLAY]';Metric='arc_jobs_failed_total';Query="arc_jobs_failed_total$sourceReplay";Unit='short';Meaning='Zero job failures in that run; distinct from runner failures.';Idle='Historical zero remains visible.';Active='New aggregation required.'},
         @{Title='Container restarts';Metric='k8s_container_restarts';Query='sum(k8s_container_restarts{exported_job=~"arc-systems/.*|arc-runners/.*"})';Unit='short';Meaning='ARC container restart snapshot; not necessarily a classified failure.';Idle='Current ARC restart count.';Active='May change after container failure.'},
         @{Title='Failure rate and runner incidents';Gap='NOT CURRENTLY COLLECTED: durable job denominator, deduplicated runner failures, OOMKilled, FailedScheduling and image-pull event counters. One run cannot establish a useful failure rate.'}
     )},
     @{ Name='6. USAGE'; Items=@(
-        @{Title='Jobs started [REPLAY]';Metric='arc_jobs_started_total';Query="arc_jobs_started_total$sourceReplay";Unit='short';Meaning='One started job within the retained run only.';Idle='Historical one remains visible.';Active='New aggregation required.'},
+        @{Title='Jobs started since listener start';Metric='gha_started_jobs_total';Query='sum(gha_started_jobs_total{repository="arc-local-lab"})';Unit='short';Meaning='Native listener counter since Pod start. Resets on replacement.';Idle='NO SERIES until observed job.';Active='Increases with started jobs.'},
         @{Title='Runner hours [REPLAY]';Metric='arc_runner_seconds_total';Query="arc_runner_seconds_total$sourceReplay / 3600";Unit='h';Meaning='34 runner seconds / 3600 = 0.00944 hours, one run only.';Idle='Historical usage remains visible.';Active='New aggregation required.'},
         @{Title='Project resource consumption';Gap='NOT CURRENTLY COLLECTED: runner Pod is absent and current kubelet series lack governed repository/team resource attribution.'},
         @{Title='Historical workload trends';Gap='PARTIAL: Prometheus has only ephemeral 2 h / 100 MB retention; replay is one job, not a long-term trend.'}
@@ -70,6 +70,35 @@ $sections = @(
     @{ Name='7. FINOPS'; Items=@(
         @{Title='Cost capability';Gap='COST DATA NOT AVAILABLE IN LOCAL LAB. Enterprise Azure/AKS nodepool billing and approved allocation rules are required.'},
         @{Title='Cost per runner / project';Gap='FUTURE ENTERPRISE: integrate Azure cost data, project/team attribution and approved Kubecost/OpenCost or equivalent. No fake monetary values.'}
+    )},
+    # Native ARC control-plane and listener panels complement the original BRD
+    # layout. Histograms are shown with count and average only; one workflow is
+    # insufficient for trustworthy percentile claims.
+    @{ Name='8. ARC NATIVE CONTROL PLANE'; Items=@(
+        @{Title='Native running listeners';Metric='gha_controller_running_listeners';Query='sum(gha_controller_running_listeners{repository="arc-local-lab"})';Unit='short';Meaning='ARC controller reports active listeners.';Idle='1';Active='1'},
+        @{Title='Native pending ephemeral runners';Metric='gha_controller_pending_ephemeral_runners';Query='sum(gha_controller_pending_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC pending runner objects.';Idle='0';Active='Transient.'},
+        @{Title='Native running ephemeral runners';Metric='gha_controller_running_ephemeral_runners';Query='sum(gha_controller_running_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC running ephemeral runners.';Idle='0';Active='Can rise to 1.'},
+        @{Title='Native failed ephemeral runners';Metric='gha_controller_failed_ephemeral_runners';Query='sum(gha_controller_failed_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='Failed runner objects, not failed GitHub jobs.';Idle='0';Active='Expected 0.'}
+    )},
+    @{ Name='9. ARC NATIVE DEMAND AND CAPACITY'; Items=@(
+        @{Title='Native assigned jobs';Metric='gha_assigned_jobs';Query='sum(gha_assigned_jobs{repository="arc-local-lab"})';Unit='short';Meaning='Jobs assigned to the scale set.';Idle='0';Active='May rise.'},
+        @{Title='Native running jobs';Metric='gha_running_jobs';Query='sum(gha_running_jobs{repository="arc-local-lab"})';Unit='short';Meaning='Jobs currently running according to ARC.';Idle='0';Active='May rise to 1.'},
+        @{Title='Native registered runners (ARC reported)';Metric='gha_registered_runners';Query='sum(gha_registered_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC listener-reported gauge. It remained 1 after this run while GitHub API and Kubernetes both reported zero; treat as a diagnostic, not authoritative registration.';Idle='May be stale; compare with GitHub API.';Active='May rise to 1.'},
+        @{Title='Native busy runners';Metric='gha_busy_runners';Query='sum(gha_busy_runners{repository="arc-local-lab"})';Unit='short';Meaning='Registered runners executing a job.';Idle='0';Active='May rise to 1.'},
+        @{Title='Native idle runners';Metric='gha_idle_runners';Query='sum(gha_idle_runners{repository="arc-local-lab"})';Unit='short';Meaning='Registered runners not executing a job.';Idle='0';Active='Can briefly rise.'},
+        @{Title='Native min runners';Metric='gha_min_runners';Query='sum(gha_min_runners{repository="arc-local-lab"})';Unit='short';Meaning='Scale-set minimum.';Idle='0';Active='0'},
+        @{Title='Native max runners';Metric='gha_max_runners';Query='sum(gha_max_runners{repository="arc-local-lab"})';Unit='short';Meaning='Scale-set maximum.';Idle='2';Active='2'},
+        @{Title='Native desired runners';Metric='gha_desired_runners';Query='sum(gha_desired_runners{repository="arc-local-lab"})';Unit='short';Meaning='Listener requested runner capacity.';Idle='0';Active='May rise to 1.'},
+        @{Title='Registered gauge discrepancy';Gap='OBSERVED: gha_registered_runners remained 1 after workflow completion and Pod deletion, while GitHub Actions runner API returned 0. Use GitHub API and Kubernetes for final deregistration proof; investigate ARC metric behavior before production alerting.'}
+    )},
+    @{ Name='10. ARC NATIVE JOBS AND LATENCY'; Items=@(
+        @{Title='Native jobs started since listener start';Metric='gha_started_jobs_total';Query='sum(gha_started_jobs_total{repository="arc-local-lab"})';Unit='short';Meaning='Raw counter for this one-run lab; resets on listener replacement. Use rate/increase for ongoing trends after a baseline scrape.';Idle='NO SERIES before job.';Active='One observed job.'},
+        @{Title='Native jobs completed since listener start';Metric='gha_completed_jobs_total';Query='sum(gha_completed_jobs_total{repository="arc-local-lab"})';Unit='short';Meaning='Raw counter for this one-run lab; resets on listener replacement. Completion is not itself success.';Idle='NO SERIES before job.';Active='One observed completion.'},
+        @{Title='Native startup samples';Metric='gha_job_startup_duration_seconds_count';Query='sum(gha_job_startup_duration_seconds_count{repository="arc-local-lab"})';Unit='short';Meaning='Histogram observations since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One sample observed.'},
+        @{Title='Native startup average';Metric='gha_job_startup_duration_seconds';Query='sum(gha_job_startup_duration_seconds_sum{repository="arc-local-lab"}) / sum(gha_job_startup_duration_seconds_count{repository="arc-local-lab"})';Unit='s';Meaning='Histogram sum/count for samples since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One observed startup duration.'},
+        @{Title='Native execution samples';Metric='gha_job_execution_duration_seconds_count';Query='sum(gha_job_execution_duration_seconds_count{repository="arc-local-lab"})';Unit='short';Meaning='Execution histogram samples since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One sample observed.'},
+        @{Title='Native execution average';Metric='gha_job_execution_duration_seconds';Query='sum(gha_job_execution_duration_seconds_sum{repository="arc-local-lab"}) / sum(gha_job_execution_duration_seconds_count{repository="arc-local-lab"})';Unit='s';Meaning='Execution histogram sum/count since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One observed execution duration.'},
+        @{Title='Native latency percentiles';Gap='INSUFFICIENT SAMPLE SIZE for meaningful P50/P95/P99. Future query: histogram_quantile(0.95, sum by (le) (rate(gha_job_startup_duration_seconds_bucket[5m]))).'}
     )}
 )
 
@@ -94,11 +123,31 @@ $brdByTitle = @{
     'Grafana CPU / request'='Resource utilization (platform example)'
     'Grafana memory / limit'='Resource saturation (platform example)'
     'Runner utilization / saturation'='Runner utilization; resource saturation'
-    'Completed jobs [REPLAY]'='Job counts'
+    'Completed jobs since listener start'='Job counts'
     'Failed jobs [REPLAY]'='Job counts; failure rate'
     'Container restarts'='Runner health (ARC controller/listener example)'
     'Failure rate and runner incidents'='Failure rate; runner health'
-    'Jobs started [REPLAY]'='Job counts'
+    'Jobs started since listener start'='Job counts'
+    'Native running listeners'='ARC control plane health'
+    'Native pending ephemeral runners'='Runner provisioning'
+    'Native running ephemeral runners'='Runner lifecycle'
+    'Native failed ephemeral runners'='Runner health'
+    'Native assigned jobs'='Job queue / pending demand'
+    'Native running jobs'='Job counts'
+    'Native registered runners (ARC reported)'='Runner state'
+    'Native busy runners'='Runner utilization'
+    'Native idle runners'='Runner utilization'
+    'Native min runners'='Capacity bounds'
+    'Native max runners'='Capacity bounds'
+    'Native desired runners'='Capacity trends'
+    'Registered gauge discrepancy'='Runner state; metric reliability'
+    'Native jobs started since listener start'='Job counts'
+    'Native jobs completed since listener start'='Job counts'
+    'Native startup samples'='Job start latency'
+    'Native startup average'='Job start latency'
+    'Native execution samples'='Job duration'
+    'Native execution average'='Job duration'
+    'Native latency percentiles'='P50 / P95 / P99'
     'Runner hours [REPLAY]'='Runner hours'
     'Project resource consumption'='Project/runner resource consumption'
     'Historical workload trends'='Historical workload trends'
@@ -146,7 +195,7 @@ $catalogPath = Join-Path $root 'observability/grafana/evidence/brd-dashboard-pan
 $lines = [System.Collections.Generic.List[string]]::new()
 $lines.Add('# Phase 9 BRD dashboard panel contract')
 $lines.Add('')
-$lines.Add('Generated from the same definitions as the provisioned dashboard by `scripts/08e-build-brd-dashboard.ps1`. All times use Grafana timezone `Asia/Kolkata` (IST). These `arc.*` metrics are local POC metrics, not official ARC metrics. `[REPLAY]` panels use the retained successful run and are not a live workflow. A zero is a real value when a series exists; `NO SERIES` means no matching observation. The active runner Pod count is zero at idle, while CPU/memory Pod series are absent because no Pod exists. Cost has no local monetary values.')
+$lines.Add('Generated from the same definitions as the provisioned dashboard by `scripts/08e-build-brd-dashboard.ps1`. All times use Grafana timezone `Asia/Kolkata` (IST). `gha_*` metrics are native ARC telemetry, `arc_*` metrics are local POC observations, and `k8s_*` metrics come from kubelet/cluster receivers. `[REPLAY]` panels use a retained historical run. A zero is a real value when a series exists; `NO SERIES` means no matching observation. Runner CPU/memory series are absent while no runner Pod exists. Cost has no local monetary values.')
 $lines.Add('')
 $lines.Add('| Section / panel | BRD requirement | Metric | Prometheus query | Unit | Meaning | Expected idle | Expected active runner |')
 $lines.Add('|---|---|---|---|---|---|---|---|')
@@ -160,6 +209,8 @@ foreach ($section in $sections) {
     }
 }
 $lines.Add('')
-$lines.Add('Seven section rows + 22 query panels + eight explanatory gap panels = 37 panels. Percentile panels are explicitly withheld: **INSUFFICIENT SAMPLE SIZE** and **HISTOGRAM MIGRATION REQUIRED FOR PRODUCTION**. Grafana CPU/request and memory/limit are platform examples, not runner resource ratios. `Runner Pod CPU` uses CPU = vCPU; `Runner Pod memory` uses bytes rendered into MB/GB by Grafana.')
+$queryCount=@($panels | Where-Object {$_.type -eq 'stat'}).Count
+$gapCount=@($panels | Where-Object {$_.type -eq 'text'}).Count
+$lines.Add("$($sections.Count) section rows + $queryCount query panels + $gapCount explanatory gap panels = $($panels.Count) panels. Native histogram percentiles remain withheld until enough jobs exist. Grafana CPU/request and memory/limit are platform examples, not runner resource ratios. Runner Pod CPU uses CPU = vCPU; runner Pod memory uses bytes.")
 [IO.File]::WriteAllText($catalogPath,($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
 [pscustomobject]@{Dashboard=$dashboardPath;Values=$valuesPath;Catalog=$catalogPath;Sections=$sections.Count;Panels=$panels.Count;QueryPanels=@($panels | Where-Object {$_.type -eq 'stat'}).Count} | ConvertTo-Json

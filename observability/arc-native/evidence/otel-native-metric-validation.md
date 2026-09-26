@@ -1,0 +1,7 @@
+# OTel Collector native ARC scrape proof
+
+The Collector ServiceAccount already had `get`, `list` and `watch` Pod access in `arc-systems`; no RBAC update was needed. Helm 4 rendered `otel-native-rendered.yaml` from official retained chart 0.173.1. It contains ServiceAccount, ConfigMap, ClusterRole, ClusterRoleBinding, Service and Deployment; no Secret. The new `prometheus/arc-native` receiver uses `role: pod`, namespace `arc-systems`, actual `app.kubernetes.io/component` labels `controller-manager|runner-scale-set-listener`, Pod phase `Running` and named port `metrics`. It cannot select the Collector Pod or every Pod on 8080.
+
+Helm 4 upgraded `otel-collector` to revision 9, `deployed`; `[Deployment][otel-collector]` rolled out successfully. Existing OTLP, Collector self-scrape, Kubernetes cluster, kubelet and event receivers, processors, logs pipeline, debug exporter and Prometheus exporter remained configured.
+
+The read-only Kubernetes API proxy request to the new Collector Pod on port 8889 returned 36 lines of `gha_*` HELP/TYPE/sample text, including both controller and listener families. Representative samples had `arc_component="controller-manager"` or `arc_component="runner-scale-set-listener"`, `exported_job="arc-systems/arc-native"` after Prometheus ingestion, and the observed Pod as `arc_pod`. Collector logs reported discovery and scrape managers starting for `prometheus/arc-native`; no scrape error was found in the inspected startup log excerpt.

@@ -34,3 +34,4 @@ Canonical prompt filenames from Phase 5 onward are `08-phase-5-runner-scale-set.
 | 12b-phase-9-grafana-resume.md | Resume Grafana from failed revision with resource gates | Passed after RAM recovery and zero-surge rollout |
 | 12c-phase-traceability.md | Backfill actual execution history | Passed; Phase 9 record updated through Grafana success |
 | 12d-phase-9-brd-observability-extension.md | BRD metric contract, custom ARC telemetry persistence and Grafana dashboard extension | Executed; partial BRD coverage, 16 Prometheus series proven, no new workflow |
+| 13-phase-9h-arc-native-metrics.md | ARC native metrics through OTel, Prometheus and Grafana, with one live workflow | Executed; pipeline and lifecycle proven, ARC registered-runner gauge remained stale |

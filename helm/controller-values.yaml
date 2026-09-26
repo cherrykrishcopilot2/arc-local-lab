@@ -1,2 +1,7 @@
-# Minimal controller configuration. Chart defaults are used in Phase 3.
-{}
+# Enable only the metrics endpoints supported by ARC controller chart 0.14.2.
+# This preserves the existing runner scale set, GitHub authentication and
+# controller behavior while exposing metrics on Pod port 8080 inside Minikube.
+metrics:
+  controllerManagerAddr: ":8080"
+  listenerAddr: ":8080"
+  listenerEndpoint: "/metrics"
