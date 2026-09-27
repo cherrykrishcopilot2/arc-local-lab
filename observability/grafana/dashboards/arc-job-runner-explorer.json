@@ -1,0 +1,508 @@
+{
+  "uid": "arc-job-runner-explorer",
+  "title": "ARC Job & Runner Explorer",
+  "timezone": "Asia/Kolkata",
+  "schemaVersion": 42,
+  "version": 1,
+  "description": "LOCAL POC ONLY: Job ID to ephemeral runner identity, timing, resources, cleanup and source confidence.",
+  "refresh": "15s",
+  "time": {
+    "to": "now",
+    "from": "now-6h"
+  },
+  "tags": [
+    "arc-local-lab",
+    "job-runner-explorer"
+  ],
+  "links": [
+    {
+      "targetBlank": false,
+      "title": "BRD operations dashboard",
+      "url": "/d/arc-local-lifecycle",
+      "includeVars": false,
+      "icon": "dashboard",
+      "keepTime": false,
+      "type": "link"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "query": "label_values(arc_job_runner_info, repository)",
+        "options": [],
+        "definition": "label_values(arc_job_runner_info, repository)",
+        "includeAll": false,
+        "type": "query",
+        "name": "repository",
+        "label": "Repository",
+        "refresh": 1,
+        "current": {
+          "value": "cherrykrishcopilot2/arc-local-lab",
+          "text": "cherrykrishcopilot2/arc-local-lab"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "multi": false,
+        "hide": 0
+      },
+      {
+        "query": "label_values(arc_job_runner_info{repository=\"$repository\"}, workflow_run_id)",
+        "options": [],
+        "definition": "label_values(arc_job_runner_info{repository=\"$repository\"}, workflow_run_id)",
+        "includeAll": false,
+        "type": "query",
+        "name": "workflow_run_id",
+        "label": "Workflow Run ID",
+        "refresh": 1,
+        "current": {
+          "value": "36222877263",
+          "text": "36222877263"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "multi": false,
+        "hide": 0
+      },
+      {
+        "query": "label_values(arc_job_runner_info{repository=\"$repository\",workflow_run_id=\"$workflow_run_id\"}, job_id)",
+        "options": [],
+        "definition": "label_values(arc_job_runner_info{repository=\"$repository\",workflow_run_id=\"$workflow_run_id\"}, job_id)",
+        "includeAll": false,
+        "type": "query",
+        "name": "job_id",
+        "label": "Job ID",
+        "refresh": 1,
+        "current": {
+          "value": "108351313017",
+          "text": "108351313017"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "multi": false,
+        "hide": 0
+      },
+      {
+        "query": "label_values(arc_job_runner_info{job_id=\"$job_id\"}, runner_pod)",
+        "options": [],
+        "definition": "label_values(arc_job_runner_info{job_id=\"$job_id\"}, runner_pod)",
+        "includeAll": false,
+        "type": "query",
+        "name": "runner_pod",
+        "label": "Runner Pod",
+        "refresh": 1,
+        "current": {
+          "value": "cherry-local-9gswr-runner-bw9xh",
+          "text": "cherry-local-9gswr-runner-bw9xh"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "multi": false,
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 1,
+      "title": "1. JOB → RUNNER MAPPING",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "options": {
+        "footer": {
+          "show": false
+        },
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "options": {
+            "mode": "columns"
+          },
+          "id": "labelsToFields"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 9
+      },
+      "type": "table",
+      "description": "Job ID, Run ID, name, outcome, runner identity, Pod, scale set and provenance are visible as table columns. LOCAL POC ONLY: one bounded info series; unique IDs must not be copied to enterprise Prometheus labels.",
+      "targets": [
+        {
+          "expr": "last_over_time(arc_job_runner_info{repository=\"$repository\",workflow_run_id=\"$workflow_run_id\",job_id=\"$job_id\"}[2h])",
+          "refId": "A",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "properties": [
+              {
+                "value": [
+                  {
+                    "title": "Open selected Job ID",
+                    "url": "/d/arc-job-runner-explorer?var-job_id=${__value.raw}"
+                  }
+                ],
+                "id": "links"
+              }
+            ],
+            "matcher": {
+              "options": "job_id",
+              "id": "byName"
+            }
+          }
+        ]
+      },
+      "title": "JOB → RUNNER MAPPING",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "id": 2
+    },
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 3,
+      "title": "2. SELECTED JOB DETAILS",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "options": {
+        "footer": {
+          "show": false
+        },
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "options": {
+            "mode": "columns"
+          },
+          "id": "labelsToFields"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 9
+      },
+      "type": "table",
+      "description": "Selected Job ID filters the identity, status, conclusion, runner and IST timestamps. LOCAL POC ONLY: one bounded info series; unique IDs must not be copied to enterprise Prometheus labels.",
+      "targets": [
+        {
+          "expr": "last_over_time(arc_job_runner_info{repository=\"$repository\",workflow_run_id=\"$workflow_run_id\",job_id=\"$job_id\"}[2h])",
+          "refId": "A",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "title": "SELECTED JOB DETAILS",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "id": 4
+    },
+    {
+      "type": "text",
+      "id": 5,
+      "options": {
+        "content": "**Job ID:** 108351313017  |  **Workflow Run ID:** 36222877263  |  **Repository:** cherrykrishcopilot2/arc-local-lab  |  **Workflow:** ARC Local Runner Validation  |  **Job:** validate-arc-runner  |  **Status/conclusion:** completed / success\n\n**Runner ID/name:** 26 / cherry-local-9gswr-runner-bw9xh  |  **Group:** Default  |  **[AutoscalingRunnerSet][cherry-local]**  |  **[EphemeralRunner][cherry-local-9gswr-runner-bw9xh]**  |  **[Pod][cherry-local-9gswr-runner-bw9xh]**  |  **[Namespace][arc-runners]**",
+        "mode": "markdown"
+      },
+      "title": "Identity and provenance",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 6
+      },
+      "description": "Sanitized, proven one-job identity; consult the live mapping table for current selection."
+    },
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 6,
+      "title": "3. JOB LIFECYCLE AND TIMING",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": 7,
+      "options": {
+        "content": "**Workflow created:** 2026-09-26 11:38:59 +05:30 IST (GitHub Run API)  \n**Job created:** 2026-09-26 11:39:00 +05:30 IST (GitHub Jobs API)  \n**ARC demand / [Pod] first observed:** 2026-09-26 11:39:02.700 IST (3-second observer; not exact creation time)  \n**Job started:** 2026-09-26 11:39:17 +05:30 IST  \n**Job completed:** 2026-09-26 11:39:43 +05:30 IST  \n**Job duration:** 26 s (GitHub timestamps)  \n**ARC startup histogram:** 13 s (one native sample; different definition)  \n**Created-to-started proxy:** 17 s; **exact queue wait:** NOT AVAILABLE (assignment timestamp absent)  \n**Pod Ready/startup:** NOT RETAINED  \n**Runner deregistration / Pod deletion:** exact timestamp NOT RETAINED; later observation had zero objects.",
+        "mode": "markdown"
+      },
+      "title": "JOB LIFECYCLE TIMELINE",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 9
+      },
+      "description": "GitHub timestamps and the retained ARC/Kubernetes observer are presented with their source and precision."
+    },
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 8,
+      "title": "4. RUNNER RESOURCES",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Selected Runner Pod CPU over time",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "description": "CPU is in CPU = vCPU. Job ID selects a proven Runner Pod; CPU series never carries Job ID.",
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "k8s_pod_cpu_usage{exported_job=\"arc-runners/cherry-local\",exported_instance=\"$runner_pod\"}"
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Selected Runner Pod memory over time",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "description": "Working-set bytes; display in MB/GB. Job ID selects a proven Runner Pod; memory series never carries Job ID.",
+      "id": 10,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "k8s_pod_memory_working_set_bytes{exported_job=\"arc-runners/cherry-local\",exported_instance=\"$runner_pod\"}"
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "type": "text",
+      "id": 11,
+      "options": {
+        "content": "**Retained Phase 9H Prometheus evidence for [Pod][cherry-local-9gswr-runner-bw9xh]:** peak CPU **0.061 CPU = 0.061 vCPU**; peak memory **177.55 MB = 0.17755 GB**. These are historical query results, not live or retained Prometheus series. The resource graphs above correctly show **NO RETAINED SERIES** after the 2 h storage window.",
+        "mode": "markdown"
+      },
+      "title": "Historical peak resource evidence",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 5
+      },
+      "description": "Proven historical maxima from retained Phase 9H query evidence."
+    },
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 12,
+      "title": "5. CLEANUP AND FAILURE",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 5
+      },
+      "title": "Actual runner cleanup state",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "3": {
+                  "color": "gray",
+                  "text": "UNKNOWN"
+                },
+                "0": {
+                  "color": "green",
+                  "text": "CLEAN"
+                },
+                "2": {
+                  "color": "orange",
+                  "text": "INCONSISTENT / ARC REPORT"
+                },
+                "1": {
+                  "color": "blue",
+                  "text": "ACTIVE"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "description": "Phase 9H-L guarded current Kubernetes/ARC state: 0 CLEAN, 1 ACTIVE, 2 ARC report mismatch, 3 UNKNOWN. This is current cluster state, not a job-specific historical event.",
+      "id": 13,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((clamp_max(((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))), 1) + 2 * (((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) == bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) > bool 0)) and on() (((time() - max(timestamp(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) or vector(3)"
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 5
+      },
+      "title": "Native registered runners (ARC reported)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "description": "Unmodified ARC listener gauge; diagnostic only and may remain stale after real cleanup.",
+      "id": 14,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"})"
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "type": "text",
+      "id": 15,
+      "options": {
+        "content": "**Job conclusion:** success. **Failure reason:** NOT AVAILABLE (no failure occurred). **Cleanup:** runner [Pod] and [EphemeralRunner] were absent in the retained final check; GitHub runner API returned 0. Exact deletion/deregistration interval: NOT RETAINED. **NO CORRELATED FAILURE RECORD IN RETAINED LOCAL DATA.**",
+        "mode": "markdown"
+      },
+      "title": "Job cleanup and failure record",
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 24,
+        "h": 6
+      },
+      "description": "Retained final-state evidence is separate from current ARC registration telemetry."
+    },
+    {
+      "panels": [],
+      "collapsed": false,
+      "type": "row",
+      "id": 16,
+      "title": "6. LOCAL LIMITS AND HONEYWELL",
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": 17,
+      "options": {
+        "content": "**COST PER RUNNER / PROJECT:** FUTURE HONEYWELL; no local Azure/AKS billing source. **Exact queue wait:** LOCAL GAP. **Durable log search/export and PagerDuty:** FUTURE HONEYWELL; no backend or external routing is installed. **P95/P99:** INSUFFICIENT SAMPLE SIZE. **LOCAL POC ONLY:** unique IDs appear on one bounded info series; Honeywell must put IDs in structured events/logs and keep numeric metrics low-cardinality.",
+        "mode": "markdown"
+      },
+      "title": "Operator and production limits",
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 24,
+        "h": 6
+      },
+      "description": "Explicit limits prevent a one-run local dashboard from implying enterprise completeness."
+    }
+  ]
+}

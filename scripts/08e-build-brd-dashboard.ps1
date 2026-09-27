@@ -4,7 +4,10 @@ Generates the local BRD Grafana dashboard, matching Helm values, and panel catal
 
 .DESCRIPTION
 The sections below contain panel titles, PromQL queries and explanatory text.
-This script writes three local non-secret files. It does not query Prometheus,
+This script writes the operations JSON, shared Helm dashboard values, and
+operations panel catalog. When the separate Job Explorer JSON exists, the
+values file embeds both dashboards and the operations view links to Explorer.
+It does not query Prometheus,
 send metrics, update Grafana, run Helm, or access Kubernetes/GitHub. To publish
 the generated dashboard, first inspect/render the chart, then perform a
 separately authorized Helm update against the intended context.
@@ -229,15 +232,28 @@ foreach ($section in $sections) {
     $y += [math]::Ceiling($section.Items.Count/4)*6
 }
 $dashboard=[ordered]@{uid='arc-local-lifecycle';title='ARC local lab — BRD observability';timezone='Asia/Kolkata';schemaVersion=42;version=2;refresh='15s';time=@{from='now-6h';to='now'};panels=$panels.ToArray()}
+$explorerPath = Join-Path $root 'observability/grafana/dashboards/arc-job-runner-explorer.json'
+if (Test-Path -LiteralPath $explorerPath) {
+    # Grafana's dashboard URL link opens the separately provisioned Job ID view.
+    # The 63 existing panels, including all six cleanup panels, are untouched.
+    $dashboard.links=@(@{title='ARC Job & Runner Explorer';type='link';url='/d/arc-job-runner-explorer';icon='dashboard';targetBlank=$false;includeVars=$false;keepTime=$false})
+}
 # The standalone JSON is a reviewable artifact. Helm actually consumes the same
 # JSON embedded below in values.yaml and renders it into a Kubernetes ConfigMap.
 $json=$dashboard | ConvertTo-Json -Depth 25
 [IO.File]::WriteAllText($dashboardPath,$json+"`n",[Text.UTF8Encoding]::new($false))
 $values=[IO.File]::ReadAllText($valuesPath)
-$parts=[regex]::Split($values,'(?m)^      json: \|\r?\n',2)
-if ($parts.Count -ne 2) { throw 'Expected exactly one embedded dashboard JSON block in Grafana values' }
-$indented=($json -split "`r?`n" | ForEach-Object { '        '+$_ }) -join "`n"
-[IO.File]::WriteAllText($valuesPath,$parts[0]+"      json: |`n"+$indented+"`n",[Text.UTF8Encoding]::new($false))
+$marker=[regex]::Match($values,'(?m)^    arc-local-lifecycle:\r?\n')
+if (-not $marker.Success) { throw 'Expected arc-local-lifecycle dashboard key in Grafana values' }
+$prefix=$values.Substring(0,$marker.Index)
+$dashboardValues="    arc-local-lifecycle:`n      json: |`n"+(($json -split "`r?`n" | ForEach-Object { '        '+$_ }) -join "`n")+"`n"
+if (Test-Path -LiteralPath $explorerPath) {
+    $explorerJson=[IO.File]::ReadAllText($explorerPath).TrimEnd()
+    $explorer=$explorerJson | ConvertFrom-Json
+    if ($explorer.uid -ne 'arc-job-runner-explorer') { throw 'Unexpected Job Explorer UID' }
+    $dashboardValues += "    arc-job-runner-explorer:`n      json: |`n"+(($explorerJson -split "`r?`n" | ForEach-Object { '        '+$_ }) -join "`n")+"`n"
+}
+[IO.File]::WriteAllText($valuesPath,$prefix+$dashboardValues,[Text.UTF8Encoding]::new($false))
 $catalogPath = Join-Path $root 'observability/grafana/evidence/brd-dashboard-panel-contract.md'
 # Build human-readable documentation from the exact same panel definitions so
 # panel titles, BRD mappings and PromQL expressions stay aligned with Grafana.

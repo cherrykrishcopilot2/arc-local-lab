@@ -43,3 +43,20 @@ The earlier table records the BRD-extension state at that time. Phase 9H later e
 | Runner cleanup suspected stuck | A runner `[Pod]` exists longer than the expected cleanup window, **or** an `[EphemeralRunner]` / controller running-ephemeral state persists longer than expected, **or** GitHub runner registration remains after the expected cleanup window. Require a completed-job timestamp and correlation to the same runner before promotion to a live rule. | `gha_registered_runners`, `gha_busy_runners`, `gha_idle_runners`, `gha_desired_runners`, `gha_controller_pending_ephemeral_runners`, `gha_controller_running_ephemeral_runners`. The registered gauge is never the sole trigger. | Kubernetes Pod and ARC gauges are collected; the GitHub runner API is **EXTERNAL CORROBORATION - NOT CONTINUOUSLY COLLECTED**. No live cleanup alert was installed. | **THRESHOLD TO BE DEFINED** |
 
 Honeywell's cleanup window must come from repeated normal-workload cleanup distributions, service objectives and enterprise operational expectations. The local one-job observation and its late cleanup upper bound cannot justify a numeric threshold. A future governed model should correlate Kubernetes state, ARC native state and a continuously collected GitHub Enterprise runner API/event source before alerting on GitHub registration. Phase 9H-L did not add that source or any alert rule.
+
+## Phase 9H-M dashboard evidence for alert candidates
+
+The [operations dashboard](../../observability/grafana/dashboards/arc-local-lifecycle.json) covers aggregate health; the [Job & Runner Explorer](../../observability/grafana/dashboards/arc-job-runner-explorer.json) connects a proven Job ID to its runner and Pod. These are **candidate designs, not installed alert rules**. All thresholds and evaluation windows remain **THRESHOLD TO BE DEFINED**.
+
+| Candidate | Dashboard evidence | Missing before a live alert |
+|---|---|---|
+| Controller/listener unhealthy | Native running listeners, controller Deployment/Pod state | Ownership, scrape-failure handling, expected replica baseline |
+| Failed ephemeral runner | Native failed ephemeral runners; Explorer failure record when one exists | Failure classification and deduplicated event source |
+| Runner resource saturation | Explorer selected-Pod CPU/memory curves when retained | Runner requests/limits, durable series and calibrated threshold |
+| OOMKilled | Kubernetes container status/events; Explorer failure view placeholder | Persisted correlated OOM event and responsible Job ID |
+| FailedScheduling | Kubernetes event stream | Durable event indexing and correlation to runner/Job ID |
+| ImagePullBackOff | Kubernetes Pod waiting reason/events | Durable classified event and runbook ownership |
+| Job startup latency | Native ARC startup histogram; Explorer one-run sample | Many samples, exact definition, SLO and alert window |
+| Cleanup suspected stuck | Phase 9H-L guarded cleanup state plus Explorer job identity | Exact completed-job/runner correlation, cleanup distribution and continuous GitHub registration source |
+
+The successful retained job has **NO CORRELATED FAILURE RECORD IN RETAINED LOCAL DATA**. The Explorer does not fabricate one. PagerDuty routing remains FUTURE HONEYWELL.

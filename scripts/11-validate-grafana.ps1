@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Validates the existing Grafana deployment, Prometheus datasource and BRD dashboard.
+Validates the existing Grafana deployment, BRD dashboard and Job Explorer.
 
 .DESCRIPTION
 Reads the current Minikube context and Grafana Deployment, opens a temporary
@@ -92,6 +92,36 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Kubernetes runner Pod read failed' }
     $podCount = @($runnerPods.items).Count
     if ($cleanupValues['Runner Pod count'] -ne $podCount) { throw 'Grafana runner Pod count disagrees with Kubernetes' }
+    # Phase 9H-M: verify that the second provisioned dashboard really exposes
+    # a visible Job ID table and reads its one bounded local info series.
+    $root = Split-Path -Parent $PSScriptRoot
+    $record = Get-Content -LiteralPath (Join-Path $root 'observability\job-correlation\correlation.json') -Raw | ConvertFrom-Json
+    $explorer = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/dashboards/uid/arc-job-runner-explorer" -Headers $headers -TimeoutSec 10
+    if ($explorer.dashboard.uid -ne 'arc-job-runner-explorer' -or @($explorer.dashboard.panels).Count -ne 17 -or
+        $explorer.dashboard.timezone -ne 'Asia/Kolkata') { throw 'Job Explorer provisioning mismatch' }
+    $variableNames = @($explorer.dashboard.templating.list | ForEach-Object { $_.name })
+    if (($variableNames -join '|') -ne 'repository|workflow_run_id|job_id|runner_pod') { throw 'Job Explorer variable cascade mismatch' }
+    $mapping = @($explorer.dashboard.panels | Where-Object { $_.title -eq 'JOB → RUNNER MAPPING' })
+    if ($mapping.Count -ne 1 -or $mapping[0].type -ne 'table' -or $mapping[0].targets[0].format -ne 'table') {
+        throw 'Visible Job ID mapping table missing'
+    }
+    if (@($mapping[0].transformations | Where-Object { $_.id -eq 'labelsToFields' -and $_.options.mode -eq 'columns' }).Count -ne 1) {
+        throw 'Mapping table does not turn Prometheus labels into visible columns'
+    }
+    if (@($dashboard.dashboard.links | Where-Object { $_.url -eq '/d/arc-job-runner-explorer' }).Count -ne 1) {
+        throw 'Operations dashboard does not link to Job Explorer'
+    }
+    $infoExpression = [uri]::EscapeDataString(('last_over_time(arc_job_runner_info{job_id="' + $record.job_id + '"}[2h])'))
+    $info = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/proxy/uid/prometheus/api/v1/query?query=$infoExpression" -Headers $headers -TimeoutSec 15
+    if ($info.status -ne 'success' -or @($info.data.result).Count -ne 1) { throw 'Job correlation info series is not queryable' }
+    $labels = $info.data.result[0].metric
+    if ($labels.job_id -ne [string]$record.job_id -or $labels.workflow_run_id -ne [string]$record.workflow_run_id -or
+        $labels.runner_id -ne [string]$record.runner_id -or $labels.runner_pod -ne $record.runner_pod -or
+        $labels.conclusion -ne $record.job_conclusion) { throw 'Job correlation labels disagree with proven record' }
+    $resourcePanels = @($explorer.dashboard.panels | Where-Object { $_.title -in @('Selected Runner Pod CPU over time','Selected Runner Pod memory over time') })
+    if ($resourcePanels.Count -ne 2 -or @($resourcePanels | Where-Object { $_.targets[0].expr -notmatch '\$runner_pod' }).Count -gt 0) {
+        throw 'Runner resource panels do not select the proven Pod variable'
+    }
     [pscustomobject]@{
         GrafanaVersion = $health.version
         Database = $health.database
@@ -106,6 +136,13 @@ try {
         RunnerPodMetric = $cleanupValues['Runner Pod count']
         ArcReportedRegistered = $cleanupValues['Native registered runners (ARC reported)']
         DiscrepancyCode = $cleanupValues['ARC registration discrepancy']
+        JobExplorerUid = $explorer.dashboard.uid
+        JobExplorerPanels = @($explorer.dashboard.panels).Count
+        JobExplorerVariables = $variableNames
+        JobId = $labels.job_id
+        WorkflowRunId = $labels.workflow_run_id
+        RunnerId = $labels.runner_id
+        RunnerPod = $labels.runner_pod
     } | ConvertTo-Json
 } finally {
     $headers = $null
