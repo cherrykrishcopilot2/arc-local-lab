@@ -24,6 +24,36 @@ $valuesPath = Join-Path $root 'observability/grafana/values.yaml'
 $sourceLive = '{source="live-arc-api"}'
 $sourceReplay = '{source="phase9-validation-replay"}'
 
+# Cleanup truth starts with the Kubernetes Pod-phase series. At idle, no runner
+# series exists; produce a measured zero only while the Collector target is up,
+# the cluster receiver emits other Pod series, and its newest sample is fresh.
+# If a required signal is missing, the status panels show UNKNOWN (3), never 0.
+$podPhase = 'k8s_pod_phase{job="otel-collector"}'
+$runnerPodPhase = 'k8s_pod_phase{exported_job="arc-runners/cherry-local"}'
+$collectorUp = 'up{job="otel-collector",exported_job=""}'
+$runnerPodCount = "(count($runnerPodPhase) or on() (0 * count($podPhase))) and on() (count($podPhase) > 0) and on() ((time() - max(timestamp($podPhase))) < 120) and on() ($collectorUp == 1)"
+$pendingSeries = 'gha_controller_pending_ephemeral_runners{namespace="arc-runners",name="cherry-local"}'
+$runningSeries = 'gha_controller_running_ephemeral_runners{namespace="arc-runners",name="cherry-local"}'
+$desiredSeries = 'gha_desired_runners{namespace="arc-runners",repository="arc-local-lab"}'
+$registeredSeries = 'gha_registered_runners{namespace="arc-runners",repository="arc-local-lab"}'
+$pendingRunners = "sum($pendingSeries)"
+$runningRunners = "sum($runningSeries)"
+$desiredRunners = "sum($desiredSeries)"
+$arcRegistered = "sum($registeredSeries)"
+# 120 seconds is a telemetry freshness guard relative to the 10/15-second
+# scrapes. It is deliberately unrelated to the future cleanup alert window.
+$arcFresh = "((time() - max(timestamp($pendingSeries))) < 120) and on() ((time() - max(timestamp($runningSeries))) < 120) and on() ((time() - max(timestamp($desiredSeries))) < 120)"
+$registeredFresh = "((time() - max(timestamp($registeredSeries))) < 120)"
+$actualLifecycle = "((($runnerPodCount) + ($pendingRunners) + ($runningRunners) + ($desiredRunners)) and on() ($arcFresh))"
+# Status codes: 0 CLEAN, 1 ACTIVE, 2 INCONSISTENT (ARC report), 3 UNKNOWN.
+# The native gha_registered_runners series stays unchanged and separately visible.
+$cleanupState = "((clamp_max($actualLifecycle, 1) + 2 * ($actualLifecycle == bool 0) * ($arcRegistered > bool 0)) and on() ($registeredFresh)) or vector(3)"
+# Discrepancy codes: 0 CONSISTENT, 1 STALE ARC REPORT, 2 REGISTRATION PENDING,
+# 3 UNKNOWN. Registration pending is diagnostic, not a runner failure.
+$registrationDiscrepancy = "((($actualLifecycle == bool 0) * ($arcRegistered > bool 0) + 2 * ($actualLifecycle > bool 0) * ($arcRegistered == bool 0)) and on() ($registeredFresh)) or vector(3)"
+$cleanupStateLabels = @{'0'=@{text='CLEAN';color='green'};'1'=@{text='ACTIVE';color='blue'};'2'=@{text='INCONSISTENT / ARC REPORT';color='orange'};'3'=@{text='UNKNOWN';color='gray'}}
+$discrepancyLabels = @{'0'=@{text='CONSISTENT';color='green'};'1'=@{text='STALE ARC REPORT';color='orange'};'2'=@{text='REGISTRATION PENDING';color='blue'};'3'=@{text='UNKNOWN';color='gray'}}
+
 # A stat panel has a real PromQL target; a Gap item becomes an explanatory text
 # panel. The source label prevents replay points from appearing as live ARC data.
 $sections = @(
@@ -76,20 +106,16 @@ $sections = @(
     # insufficient for trustworthy percentile claims.
     @{ Name='8. ARC NATIVE CONTROL PLANE'; Items=@(
         @{Title='Native running listeners';Metric='gha_controller_running_listeners';Query='sum(gha_controller_running_listeners{repository="arc-local-lab"})';Unit='short';Meaning='ARC controller reports active listeners.';Idle='1';Active='1'},
-        @{Title='Native pending ephemeral runners';Metric='gha_controller_pending_ephemeral_runners';Query='sum(gha_controller_pending_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC pending runner objects.';Idle='0';Active='Transient.'},
-        @{Title='Native running ephemeral runners';Metric='gha_controller_running_ephemeral_runners';Query='sum(gha_controller_running_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC running ephemeral runners.';Idle='0';Active='Can rise to 1.'},
         @{Title='Native failed ephemeral runners';Metric='gha_controller_failed_ephemeral_runners';Query='sum(gha_controller_failed_ephemeral_runners{repository="arc-local-lab"})';Unit='short';Meaning='Failed runner objects, not failed GitHub jobs.';Idle='0';Active='Expected 0.'}
     )},
     @{ Name='9. ARC NATIVE DEMAND AND CAPACITY'; Items=@(
         @{Title='Native assigned jobs';Metric='gha_assigned_jobs';Query='sum(gha_assigned_jobs{repository="arc-local-lab"})';Unit='short';Meaning='Jobs assigned to the scale set.';Idle='0';Active='May rise.'},
         @{Title='Native running jobs';Metric='gha_running_jobs';Query='sum(gha_running_jobs{repository="arc-local-lab"})';Unit='short';Meaning='Jobs currently running according to ARC.';Idle='0';Active='May rise to 1.'},
-        @{Title='Native registered runners (ARC reported)';Metric='gha_registered_runners';Query='sum(gha_registered_runners{repository="arc-local-lab"})';Unit='short';Meaning='ARC listener-reported gauge. It remained 1 after this run while GitHub API and Kubernetes both reported zero; treat as a diagnostic, not authoritative registration.';Idle='May be stale; compare with GitHub API.';Active='May rise to 1.'},
         @{Title='Native busy runners';Metric='gha_busy_runners';Query='sum(gha_busy_runners{repository="arc-local-lab"})';Unit='short';Meaning='Registered runners executing a job.';Idle='0';Active='May rise to 1.'},
         @{Title='Native idle runners';Metric='gha_idle_runners';Query='sum(gha_idle_runners{repository="arc-local-lab"})';Unit='short';Meaning='Registered runners not executing a job.';Idle='0';Active='Can briefly rise.'},
         @{Title='Native min runners';Metric='gha_min_runners';Query='sum(gha_min_runners{repository="arc-local-lab"})';Unit='short';Meaning='Scale-set minimum.';Idle='0';Active='0'},
         @{Title='Native max runners';Metric='gha_max_runners';Query='sum(gha_max_runners{repository="arc-local-lab"})';Unit='short';Meaning='Scale-set maximum.';Idle='2';Active='2'},
-        @{Title='Native desired runners';Metric='gha_desired_runners';Query='sum(gha_desired_runners{repository="arc-local-lab"})';Unit='short';Meaning='Listener requested runner capacity.';Idle='0';Active='May rise to 1.'},
-        @{Title='Registered gauge discrepancy';Gap='OBSERVED: gha_registered_runners remained 1 after workflow completion and Pod deletion, while GitHub Actions runner API returned 0. Use GitHub API and Kubernetes for final deregistration proof; investigate ARC metric behavior before production alerting.'}
+        @{Title='Native desired runners';Metric='gha_desired_runners';Query='sum(gha_desired_runners{repository="arc-local-lab"})';Unit='short';Meaning='Listener requested runner capacity.';Idle='0';Active='May rise to 1.'}
     )},
     @{ Name='10. ARC NATIVE JOBS AND LATENCY'; Items=@(
         @{Title='Native jobs started since listener start';Metric='gha_started_jobs_total';Query='sum(gha_started_jobs_total{repository="arc-local-lab"})';Unit='short';Meaning='Raw counter for this one-run lab; resets on listener replacement. Use rate/increase for ongoing trends after a baseline scrape.';Idle='NO SERIES before job.';Active='One observed job.'},
@@ -99,6 +125,17 @@ $sections = @(
         @{Title='Native execution samples';Metric='gha_job_execution_duration_seconds_count';Query='sum(gha_job_execution_duration_seconds_count{repository="arc-local-lab"})';Unit='short';Meaning='Execution histogram samples since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One sample observed.'},
         @{Title='Native execution average';Metric='gha_job_execution_duration_seconds';Query='sum(gha_job_execution_duration_seconds_sum{repository="arc-local-lab"}) / sum(gha_job_execution_duration_seconds_count{repository="arc-local-lab"})';Unit='s';Meaning='Execution histogram sum/count since listener start; resets on replacement.';Idle='NO SERIES before job.';Active='One observed execution duration.'},
         @{Title='Native latency percentiles';Gap='INSUFFICIENT SAMPLE SIZE for meaningful P50/P95/P99. Future query: histogram_quantile(0.95, sum by (le) (rate(gha_job_startup_duration_seconds_bucket[5m]))).'}
+    )},
+    # The cleanup panels keep measured platform state separate from what ARC's
+    # listener reports. No OTel transform, recording rule or Grafana fallback
+    # rewrites gha_registered_runners when the real runner disappears.
+    @{ Name='11. RUNNER CLEANUP TRUTH'; Items=@(
+        @{Title='Actual runner cleanup state';Metric='k8s_pod_phase + gha_controller_* + gha_desired_runners + gha_registered_runners';Query=$cleanupState;Unit='short';Meaning='0 CLEAN, 1 ACTIVE, 2 INCONSISTENT / ARC REPORT, 3 UNKNOWN. The raw ARC registration value only flags disagreement; actual lifecycle comes from guarded Pod count, controller pending/running and desired state.';Idle='CLEAN when all required live sources agree at zero.';Active='ACTIVE while any lifecycle signal is positive.';Stale='INCONSISTENT / ARC REPORT if actual lifecycle is zero but ARC reports registration.';Source='Kubernetes Pod phase via OTel, ARC controller and listener';Classification='AUTHORITATIVE LIFECYCLE SIGNAL';StatusMap=$cleanupStateLabels},
+        @{Title='Runner Pod count';Metric='k8s_pod_phase';Query="($runnerPodCount) or vector(-1)";Unit='short';Meaning='Counts observed cherry-local Runner Pods by the discovered exported_job label; -1 means UNKNOWN because the source is missing or stale. Zero is guarded by Collector up and a fresh cluster Pod-phase series.';Idle='0';Active='One or two Pods.';Stale='0 even if ARC registration remains positive.';Source='Kubernetes cluster receiver via OTel';Classification='AUTHORITATIVE LIFECYCLE SIGNAL';StatusMap=@{'-1'=@{text='UNKNOWN';color='gray'}}},
+        @{Title='Running ephemeral runners';Metric='gha_controller_running_ephemeral_runners';Query=$runningRunners;Unit='short';Meaning='ARC controller count of EphemeralRunner objects in running state; corroborates Pod state, not GitHub registration.';Idle='0';Active='Can rise to 1 or 2.';Stale='0 while ARC registration may still report 1.';Source='ARC controller native metrics';Classification='SUPPORTING SIGNAL'},
+        @{Title='Pending ephemeral runners';Metric='gha_controller_pending_ephemeral_runners';Query=$pendingRunners;Unit='short';Meaning='ARC controller count of EphemeralRunner objects in pending state; corroborates provisioning.';Idle='0';Active='May rise before running.';Stale='0 while ARC registration may still report 1.';Source='ARC controller native metrics';Classification='SUPPORTING SIGNAL'},
+        @{Title='Native registered runners (ARC reported)';Metric='gha_registered_runners';Query=$arcRegistered;Unit='short';Meaning='Raw value reported by the ARC listener. It may retain the last recorded runner-scale-set statistic after actual cleanup. Do not use this panel alone to decide whether an ephemeral runner exists.';Idle='May be stale; compare with platform state.';Active='May rise while runners register.';Stale='Shows the unmodified ARC value, including 1 when real runner counts are 0.';Source='ARC listener native metrics';Classification='ARC DIAGNOSTIC SIGNAL'},
+        @{Title='ARC registration discrepancy';Metric='k8s_pod_phase + gha_controller_* + gha_desired_runners + gha_registered_runners';Query=$registrationDiscrepancy;Unit='short';Meaning='0 CONSISTENT, 1 STALE ARC REPORT, 2 REGISTRATION PENDING, 3 UNKNOWN. This is diagnostic disagreement, not a runner failure.';Idle='CONSISTENT if actual lifecycle and ARC registration are both zero.';Active='CONSISTENT when both are positive, or REGISTRATION PENDING during provisioning.';Stale='STALE ARC REPORT when actual lifecycle is clean and ARC registration is positive.';Source='Kubernetes Pod phase via OTel, ARC controller and listener';Classification='ARC DIAGNOSTIC SIGNAL';StatusMap=$discrepancyLabels}
     )}
 )
 
@@ -148,6 +185,11 @@ $brdByTitle = @{
     'Native execution samples'='Job duration'
     'Native execution average'='Job duration'
     'Native latency percentiles'='P50 / P95 / P99'
+    'Actual runner cleanup state'='Runner state; cleanup behavior'
+    'Runner Pod count'='Runner state; cleanup behavior'
+    'Running ephemeral runners'='Runner lifecycle; cleanup behavior'
+    'Pending ephemeral runners'='Runner provisioning; cleanup behavior'
+    'ARC registration discrepancy'='Runner state; metric reliability'
     'Runner hours [REPLAY]'='Runner hours'
     'Project resource consumption'='Project/runner resource consumption'
     'Historical workload trends'='Historical workload trends'
@@ -173,7 +215,14 @@ foreach ($section in $sections) {
             $panels.Add(@{id=$id;type='text';title=$item.Title;description="BRD requirement: $brd. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: $($item.Gap) Idle: gap remains. Active: requires instrumentation or enterprise integration.";gridPos=@{h=6;w=6;x=$x;y=$panelY};options=@{mode='markdown';content=$content}})
         } else {
             $description="BRD requirement: $brd. Metric: $($item.Metric). Query: $($item.Query). Unit: $($item.Unit). Meaning: $($item.Meaning) Idle: $($item.Idle) Active: $($item.Active)"
-            $panels.Add(@{id=$id;type='stat';title=$item.Title;description=$description;gridPos=@{h=6;w=6;x=$x;y=$panelY};datasource=@{type='prometheus';uid='prometheus'};fieldConfig=@{defaults=@{unit=$item.Unit}};targets=@(@{refId='A';expr=$item.Query})})
+            if ($item.ContainsKey('Stale')) { $description += " Stale ARC: $($item.Stale). Classification: $($item.Classification)." }
+            $fieldDefaults=@{unit=$item.Unit}
+            if ($item.ContainsKey('StatusMap')) {
+                # Grafana maps numeric query results to words; UNKNOWN has its
+                # own code, so missing telemetry is never painted as CLEAN.
+                $fieldDefaults.mappings=@(@{type='value';options=$item.StatusMap})
+            }
+            $panels.Add(@{id=$id;type='stat';title=$item.Title;description=$description;gridPos=@{h=6;w=6;x=$x;y=$panelY};datasource=@{type='prometheus';uid='prometheus'};fieldConfig=@{defaults=$fieldDefaults};targets=@(@{refId='A';expr=$item.Query})})
         }
         $id++;$index++
     }
@@ -212,5 +261,16 @@ $lines.Add('')
 $queryCount=@($panels | Where-Object {$_.type -eq 'stat'}).Count
 $gapCount=@($panels | Where-Object {$_.type -eq 'text'}).Count
 $lines.Add("$($sections.Count) section rows + $queryCount query panels + $gapCount explanatory gap panels = $($panels.Count) panels. Native histogram percentiles remain withheld until enough jobs exist. Grafana CPU/request and memory/limit are platform examples, not runner resource ratios. Runner Pod CPU uses CPU = vCPU; runner Pod memory uses bytes.")
+$lines.Add('')
+$lines.Add('## Phase 9H-L runner cleanup truth panel contract')
+$lines.Add('')
+$lines.Add('These panels preserve the raw ARC report beside independently observed lifecycle state. The guarded Pod count returns 0 only while a fresh Kubernetes Pod-phase series and the Collector scrape are available; otherwise it returns -1 (UNKNOWN). The status panels return code 3 (UNKNOWN) when a required series is missing. The 120-second freshness guard is a telemetry check, not a cleanup alert threshold. GitHub runner API = EXTERNAL CORROBORATION - NOT CONTINUOUSLY COLLECTED in this local pipeline.')
+$lines.Add('')
+$lines.Add('| Panel name | Purpose | Primary data source | Metric(s) | PromQL | Unit | Meaning | Expected idle | Expected active | Expected stale ARC | Classification |')
+$lines.Add('|---|---|---|---|---|---|---|---|---|---|---|')
+$cleanupSection=$sections | Where-Object {$_.Name -eq '11. RUNNER CLEANUP TRUTH'}
+foreach ($item in $cleanupSection.Items) {
+    $lines.Add("| $($item.Title) | $($brdByTitle[$item.Title]) | $($item.Source) | ``$($item.Metric)`` | ``$($item.Query)`` | $($item.Unit) | $($item.Meaning) | $($item.Idle) | $($item.Active) | $($item.Stale) | $($item.Classification) |")
+}
 [IO.File]::WriteAllText($catalogPath,($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
 [pscustomobject]@{Dashboard=$dashboardPath;Values=$valuesPath;Catalog=$catalogPath;Sections=$sections.Count;Panels=$panels.Count;QueryPanels=@($panels | Where-Object {$_.type -eq 'stat'}).Count} | ConvertTo-Json

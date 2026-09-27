@@ -69,12 +69,29 @@ try {
         [double]$proxied.data.result[0].value[1] -ne 2) {
         throw 'Grafana cannot query the native ARC max-runners metric'
     }
-    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 60 -or
+    if ($dashboard.dashboard.uid -ne 'arc-local-lifecycle' -or @($dashboard.dashboard.panels).Count -ne 63 -or
         $dashboard.dashboard.timezone -ne 'Asia/Kolkata') { throw 'Provisioned dashboard mismatch' }
     $expectedSections = @('1. DEMAND','2. CAPACITY','3. PERFORMANCE','4. RESOURCES','5. RELIABILITY','6. USAGE','7. FINOPS',
-        '8. ARC NATIVE CONTROL PLANE','9. ARC NATIVE DEMAND AND CAPACITY','10. ARC NATIVE JOBS AND LATENCY')
+        '8. ARC NATIVE CONTROL PLANE','9. ARC NATIVE DEMAND AND CAPACITY','10. ARC NATIVE JOBS AND LATENCY','11. RUNNER CLEANUP TRUTH')
     $actualSections = @($dashboard.dashboard.panels | Where-Object { $_.type -eq 'row' } | ForEach-Object { $_.title })
     if (($actualSections -join '|') -ne ($expectedSections -join '|')) { throw 'BRD dashboard sections mismatch' }
+    # Query the provisioned panels through Grafana's real datasource. The raw
+    # ARC panel must remain separate from the guarded Kubernetes cleanup state.
+    $cleanupValues = @{}
+    foreach ($title in @('Actual runner cleanup state','Runner Pod count','Native registered runners (ARC reported)','ARC registration discrepancy')) {
+        $panel = @($dashboard.dashboard.panels | Where-Object { $_.title -eq $title })
+        if ($panel.Count -ne 1 -or @($panel[0].targets).Count -ne 1) { throw "Missing or duplicate cleanup panel: $title" }
+        $expr = [uri]::EscapeDataString($panel[0].targets[0].expr)
+        $answer = Invoke-RestMethod -Uri "http://127.0.0.1:$LocalPort/api/datasources/proxy/uid/prometheus/api/v1/query?query=$expr" -Headers $headers -TimeoutSec 15
+        if ($answer.status -ne 'success' -or @($answer.data.result).Count -ne 1) { throw "Cleanup panel has no result: $title" }
+        $cleanupValues[$title] = [double]$answer.data.result[0].value[1]
+    }
+    # Verify the measured Pod count against Kubernetes rather than inferring
+    # cleanup solely from ARC's potentially stale registered-runner gauge.
+    $runnerPods = (& $kubectl get pods -n arc-runners -l 'actions.github.com/scale-set-name=cherry-local' -o json) -join "`n" | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw 'Kubernetes runner Pod read failed' }
+    $podCount = @($runnerPods.items).Count
+    if ($cleanupValues['Runner Pod count'] -ne $podCount) { throw 'Grafana runner Pod count disagrees with Kubernetes' }
     [pscustomobject]@{
         GrafanaVersion = $health.version
         Database = $health.database
@@ -84,6 +101,11 @@ try {
         Dashboard = $dashboard.dashboard.title
         Panels = @($dashboard.dashboard.panels).Count
         Timezone = $dashboard.dashboard.timezone
+        KubernetesRunnerPods = $podCount
+        CleanupStateCode = $cleanupValues['Actual runner cleanup state']
+        RunnerPodMetric = $cleanupValues['Runner Pod count']
+        ArcReportedRegistered = $cleanupValues['Native registered runners (ARC reported)']
+        DiscrepancyCode = $cleanupValues['ARC registration discrepancy']
     } | ConvertTo-Json
 } finally {
     $headers = $null

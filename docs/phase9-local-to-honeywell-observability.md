@@ -46,6 +46,19 @@ Dedicated GitHub test repository
   → local Grafana native ARC dashboard
 ```
 
-Honeywell's analogous design would start with approved GitHub Enterprise/GHES runners, enterprise ARC controller and listener, an approved OTel/scraper deployment, durable Prometheus-compatible storage, governed Grafana and ownership for demand, capacity, reliability, performance, resource, usage and FinOps views. Native `gha_*` metrics should lead ARC state and aggregate jobs; Kubernetes telemetry supplies Pod CPU/memory and Events; approved GitHub/event correlation supplies exact workflow → runner identity and cleanup. The local dashboard's 60 panels are a POC contract, not production thresholds or sizing.
+Honeywell's analogous design would start with approved GitHub Enterprise/GHES runners, enterprise ARC controller and listener, an approved OTel/scraper deployment, durable Prometheus-compatible storage, governed Grafana and ownership for demand, capacity, reliability, performance, resource, usage and FinOps views. Native `gha_*` metrics should lead ARC state and aggregate jobs; Kubernetes telemetry supplies Pod CPU/memory and Events; approved GitHub/event correlation supplies exact workflow → runner identity and cleanup. The local dashboard's 63 panels are a POC contract, not production thresholds or sizing.
 
 Measured exceptions: `gha_registered_runners` remained 1 after GitHub runner API and Kubernetes returned zero, so enterprise cleanup alerts must not rely on that gauge alone without version-specific validation. The one-run native histograms have count 1 and cannot support SLO percentiles. Additional gaps remain exact queue wait, durable failure denominator, project/team attribution and cost source. Enterprise deployment must replace the local PAT with approved auth, Minikube with managed cluster policy, the Minikube-only kubelet TLS exception with trusted TLS, ephemeral Prometheus with durable storage, local Grafana with managed access, and the one-shot PowerShell observer with governed continuous correlation. Azure cost data and PagerDuty routing were **not** accessed or configured locally.
+
+## Runner Cleanup Truth Model
+
+**No single ARC gauge is authoritative for cleanup.** The local Phase 9H investigation found a listener-emitted `gha_registered_runners=1` after the GitHub runner API and Kubernetes runner objects had reached zero. OTel, Prometheus and Grafana preserved the raw value. The Phase 9H-L dashboard therefore displays the ARC report next to an independent lifecycle state and a diagnostic discrepancy; it never rewrites the native metric to match Kubernetes.
+
+| Local signal | Honeywell target equivalent | Operational role |
+|---|---|---|
+| Runner `[Pod]` existence in `[Namespace][arc-runners]` | AKS runner `[Pod]` state in approved runner namespaces | Primary evidence that a workload container still exists; monitor freshness and identity labels. |
+| `[EphemeralRunner]` objects and ARC pending/running/desired gauges | Enterprise ARC object state and native `gha_*` metrics | Corroborate provisioning and cleanup; distinguish a requested runner from a running Pod. |
+| GitHub runner API, checked manually for the local run | Governed, continuously collected GitHub Enterprise/GHES API or event source | Independently corroborate runner registration and deregistration. The local Grafana stack does not continuously ingest it. |
+| `gha_registered_runners` | Enterprise ARC listener registration gauge | Preserve as **ARC DIAGNOSTIC SIGNAL**; retain a visible mismatch if the listener's last statistic is stale. |
+
+The target correlation is **AKS runner Pod state + ARC EphemeralRunner state + ARC native metrics + GitHub Enterprise runner registration**. A future cleanup alert must identify the same completed job/runner across sources and use a cleanup window derived from real workload distributions, SLA/SLO requirements and operational ownership. The threshold remains **THRESHOLD TO BE DEFINED**. No AKS, Azure, GitHub Enterprise or production alert configuration was changed for this local design.

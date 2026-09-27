@@ -33,3 +33,13 @@ The earlier table records the BRD-extension state at that time. Phase 9H later e
 | OOMKilled / FailedScheduling | Kubernetes Pod state and Events | Collector already ingests Kubernetes events; establish deduplication and ownership. | THRESHOLD TO BE DEFINED |
 
 **Registration-gauge caveat:** after run `36222877263`, GitHub API and Kubernetes runner counts were zero but the native `gha_registered_runners` gauge remained 1 beyond three minutes. Treat it as diagnostic until the behavior is understood in the enterprise-selected ARC version. No alert rule or PagerDuty integration was installed in this lab.
+
+## Phase 9H-L cleanup alert guardrails
+
+**Unsafe sole trigger — prohibited:** `gha_registered_runners > 0` after a job. The `[Pod][ARC listener]` can retain a stale non-zero registration gauge after the runner `[Pod]` and `[EphemeralRunner]` have disappeared. Keep that raw metric as supporting diagnostic context; do not overwrite it, force it to zero, or call the discrepancy a runner failure.
+
+| Candidate | Lifecycle trigger concept | Supporting diagnostic context | Current collection status | Threshold |
+|---|---|---|---|---|
+| Runner cleanup suspected stuck | A runner `[Pod]` exists longer than the expected cleanup window, **or** an `[EphemeralRunner]` / controller running-ephemeral state persists longer than expected, **or** GitHub runner registration remains after the expected cleanup window. Require a completed-job timestamp and correlation to the same runner before promotion to a live rule. | `gha_registered_runners`, `gha_busy_runners`, `gha_idle_runners`, `gha_desired_runners`, `gha_controller_pending_ephemeral_runners`, `gha_controller_running_ephemeral_runners`. The registered gauge is never the sole trigger. | Kubernetes Pod and ARC gauges are collected; the GitHub runner API is **EXTERNAL CORROBORATION - NOT CONTINUOUSLY COLLECTED**. No live cleanup alert was installed. | **THRESHOLD TO BE DEFINED** |
+
+Honeywell's cleanup window must come from repeated normal-workload cleanup distributions, service objectives and enterprise operational expectations. The local one-job observation and its late cleanup upper bound cannot justify a numeric threshold. A future governed model should correlate Kubernetes state, ARC native state and a continuously collected GitHub Enterprise runner API/event source before alerting on GitHub registration. Phase 9H-L did not add that source or any alert rule.

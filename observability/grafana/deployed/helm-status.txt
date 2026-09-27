@@ -1,26 +1,26 @@
 NAME: grafana
-LAST DEPLOYED: Fri Sep 25 22:27:26 2026
+LAST DEPLOYED: Sun Sep 27 12:07:40 2026
 NAMESPACE: observability
 STATUS: deployed
-REVISION: 6
+REVISION: 10
 DESCRIPTION: Upgrade complete
 RESOURCES:
 ==> v1/ConfigMap
 NAME      DATA   AGE
-grafana   4      3h46m
-grafana-dashboards-default   1     3h46m
+grafana   4      41h
+grafana-dashboards-default   1     41h
 
 ==> v1/Service
 NAME      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
-grafana   ClusterIP   10.96.253.138   <none>        80/TCP    3h46m
+grafana   ClusterIP   10.96.253.138   <none>        80/TCP    41h
 
 ==> v1/Deployment
 NAME      READY   UP-TO-DATE   AVAILABLE   AGE
-grafana   1/1     1            1           3h46m
+grafana   1/1     1            1           41h
 
 ==> v1/Pod(related)
 NAME                      READY   STATUS    RESTARTS   AGE
-grafana-f87f48bcf-vkxnp   1/1     Running   0          2m30s
+grafana-bd4bf7dbc-s6bcm   1/1     Running   0          115s
 
 
 TEST SUITE: None

@@ -6,1379 +6,1514 @@
   "version": 2,
   "refresh": "15s",
   "time": {
-    "from": "now-6h",
-    "to": "now"
+    "to": "now",
+    "from": "now-6h"
   },
   "panels": [
     {
+      "panels": [],
       "title": "1. DEMAND",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
       "collapsed": false,
       "id": 1,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: Job queue / pending demand. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native ARC pending ephemeral runners, not the number of queued GitHub jobs. Idle: 0 Active: May rise while ARC provisions.",
+      "title": "Provisioning capacity proxy",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 1.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 2,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 1.0
+      "description": "BRD requirement: Job queue / pending demand. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native ARC pending ephemeral runners, not the number of queued GitHub jobs. Idle: 0 Active: May rise while ARC provisions."
+    },
+    {
+      "title": "Workflow creation to job start [REPLAY]",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 1.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 3,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Provisioning capacity proxy",
-      "id": 2,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Job start latency. Metric: arc_workflow_queue_to_job_start_seconds. Query: arc_workflow_queue_to_job_start_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: 15 s proxy from one retained run; not exact queue wait. Idle: Historical replay remains visible. Active: Requires a newly observed run.",
       "targets": [
         {
           "refId": "A",
           "expr": "arc_workflow_queue_to_job_start_seconds{source=\"phase9-validation-replay\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 1.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Workflow creation to job start [REPLAY]",
-      "id": 3,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      }
+      "description": "BRD requirement: Job start latency. Metric: arc_workflow_queue_to_job_start_seconds. Query: arc_workflow_queue_to_job_start_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: 15 s proxy from one retained run; not exact queue wait. Idle: Historical replay remains visible. Active: Requires a newly observed run."
     },
     {
       "title": "Queued GitHub jobs",
       "description": "BRD requirement: Job queue / pending demand; queue wait time. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: NOT CURRENTLY COLLECTED: exact queued-job count and queue wait need GitHub job timestamps or native ARC queue telemetry. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 1.0
-      },
+      "id": 4,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**NOT CURRENTLY COLLECTED: exact queued-job count and queue wait need GitHub job timestamps or native ARC queue telemetry.**"
       },
-      "id": 4,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 1.0,
+        "h": 6,
+        "x": 12
+      }
     },
     {
+      "panels": [],
       "title": "2. CAPACITY",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 7.0
-      },
       "collapsed": false,
       "id": 5,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 7.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_desired_runners. Query: sum(gha_desired_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener desired runner capacity. Idle: 0 Active: Rises with demand.",
+      "title": "Desired runners",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 8.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 6,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_desired_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 8.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Desired runners",
-      "id": 6,
+      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_desired_runners. Query: sum(gha_desired_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener desired runner capacity. Idle: 0 Active: Rises with demand."
+    },
+    {
+      "title": "Current runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_controller_running_ephemeral_runners. Query: sum(gha_controller_running_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native controller count of running ephemeral runners; verify GitHub registration separately. Idle: 0 Active: Rises while an ephemeral runner is running.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 8.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 7,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_controller_running_ephemeral_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 8.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Current runners",
-      "id": 7,
+      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_controller_running_ephemeral_runners. Query: sum(gha_controller_running_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native controller count of running ephemeral runners; verify GitHub registration separately. Idle: 0 Active: Rises while an ephemeral runner is running."
+    },
+    {
+      "title": "Ready runner Pods",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; runner health. Metric: arc_runners_active. Query: arc_runners_active{source=\"live-arc-api\"}. Unit: short. Meaning: Ready/Running runner Pods, not GitHub busy state. Idle: 0 Active: Can rise while a Pod is ready.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 8.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 8,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runners_active{source=\"live-arc-api\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 8.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Ready runner Pods",
-      "id": 8,
+      "description": "BRD requirement: Runner state; runner health. Metric: arc_runners_active. Query: arc_runners_active{source=\"live-arc-api\"}. Unit: short. Meaning: Ready/Running runner Pods, not GitHub busy state. Idle: 0 Active: Can rise while a Pod is ready."
+    },
+    {
+      "title": "Provisioning runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native controller pending ephemeral runners. Idle: 0 Active: May rise before Pod readiness.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 8.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 9,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 8.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Provisioning runners",
-      "id": 9,
+      "description": "BRD requirement: Runner state; capacity trends. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native controller pending ephemeral runners. Idle: 0 Active: May rise before Pod readiness."
+    },
+    {
+      "title": "Terminating runner Pods",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; cleanup behavior. Metric: arc_runners_terminating. Query: arc_runners_terminating{source=\"live-arc-api\"}. Unit: short. Meaning: Runner Pods with a deletion timestamp. Idle: 0 Active: May briefly rise on cleanup.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 14.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 10,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runners_terminating{source=\"live-arc-api\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 14.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Terminating runner Pods",
-      "id": 10,
+      "description": "BRD requirement: Runner state; cleanup behavior. Metric: arc_runners_terminating. Query: arc_runners_terminating{source=\"live-arc-api\"}. Unit: short. Meaning: Runner Pods with a deletion timestamp. Idle: 0 Active: May briefly rise on cleanup."
+    },
+    {
+      "title": "Active runner Pod objects",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; capacity trends. Metric: arc_runner_pods_active. Query: arc_runner_pods_active{source=\"live-arc-api\"}. Unit: short. Meaning: Nonterminating runner Pods. Idle: 0 Active: Rises during job lifecycle.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 14.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 11,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_pods_active{source=\"live-arc-api\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 14.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Active runner Pod objects",
-      "id": 11,
+      "description": "BRD requirement: Runner state; capacity trends. Metric: arc_runner_pods_active. Query: arc_runner_pods_active{source=\"live-arc-api\"}. Unit: short. Meaning: Nonterminating runner Pods. Idle: 0 Active: Rises during job lifecycle."
+    },
+    {
+      "title": "Max concurrent Pods [REPLAY]",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Capacity trends. Metric: arc_runner_pods_max_concurrent. Query: arc_runner_pods_max_concurrent{source=\"phase9-validation-replay\"}. Unit: short. Meaning: Observed maximum of one historical run. Idle: Historical replay remains visible. Active: Requires new observation.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 14.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 12,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_pods_max_concurrent{source=\"phase9-validation-replay\"}"
         }
       ],
+      "description": "BRD requirement: Capacity trends. Metric: arc_runner_pods_max_concurrent. Query: arc_runner_pods_max_concurrent{source=\"phase9-validation-replay\"}. Unit: short. Meaning: Observed maximum of one historical run. Idle: Historical replay remains visible. Active: Requires new observation."
+    },
+    {
+      "panels": [],
+      "title": "3. PERFORMANCE",
+      "collapsed": false,
+      "id": 13,
+      "type": "row",
       "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 14.0
+        "w": 24,
+        "y": 20.0,
+        "h": 1,
+        "x": 0
+      }
+    },
+    {
+      "title": "Runner Pod startup [REPLAY]",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 21.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 14,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Max concurrent Pods [REPLAY]",
-      "id": 12,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "title": "3. PERFORMANCE",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 20.0
-      },
-      "collapsed": false,
-      "id": 13,
-      "panels": [],
-      "type": "row"
-    },
-    {
-      "description": "BRD requirement: Job start latency; runner health. Metric: arc_runner_pod_startup_seconds. Query: arc_runner_pod_startup_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: One Pod startup sample at second precision. Idle: Historical replay remains visible. Active: Requires new observation.",
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_pod_startup_seconds{source=\"phase9-validation-replay\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 21.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Runner Pod startup [REPLAY]",
-      "id": 14,
+      "description": "BRD requirement: Job start latency; runner health. Metric: arc_runner_pod_startup_seconds. Query: arc_runner_pod_startup_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: One Pod startup sample at second precision. Idle: Historical replay remains visible. Active: Requires new observation."
+    },
+    {
+      "title": "Job duration [REPLAY]",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Job duration. Metric: arc_job_duration_seconds. Query: arc_job_duration_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: One successful job duration. Idle: Historical replay remains visible. Active: Requires new observation.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 21.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 15,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_job_duration_seconds{source=\"phase9-validation-replay\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 21.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Job duration [REPLAY]",
-      "id": 15,
+      "description": "BRD requirement: Job duration. Metric: arc_job_duration_seconds. Query: arc_job_duration_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: One successful job duration. Idle: Historical replay remains visible. Active: Requires new observation."
+    },
+    {
+      "title": "Cleanup upper bound [REPLAY]",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state; runner health. Metric: arc_runner_cleanup_observed_seconds. Query: arc_runner_cleanup_observed_seconds{source=\"phase9-validation-replay\",measurement_quality=\"late_upper_bound\"}. Unit: s. Meaning: 177.374 s late observation upper bound, NOT exact cleanup latency. Idle: Historical upper bound remains visible. Active: Needs precise observer.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 21.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 16,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_cleanup_observed_seconds{source=\"phase9-validation-replay\",measurement_quality=\"late_upper_bound\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 21.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Cleanup upper bound [REPLAY]",
-      "id": 16,
+      "description": "BRD requirement: Runner state; runner health. Metric: arc_runner_cleanup_observed_seconds. Query: arc_runner_cleanup_observed_seconds{source=\"phase9-validation-replay\",measurement_quality=\"late_upper_bound\"}. Unit: s. Meaning: 177.374 s late observation upper bound, NOT exact cleanup latency. Idle: Historical upper bound remains visible. Active: Needs precise observer."
+    },
+    {
+      "title": "Runner Pod lifetime [REPLAY]",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner hours. Metric: arc_runner_pod_lifetime_seconds. Query: arc_runner_pod_lifetime_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: 34 s for one historical Pod. Idle: Historical replay remains visible. Active: Requires new observation.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 21.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 17,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_pod_lifetime_seconds{source=\"phase9-validation-replay\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 21.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Runner Pod lifetime [REPLAY]",
-      "id": 17,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      }
+      "description": "BRD requirement: Runner hours. Metric: arc_runner_pod_lifetime_seconds. Query: arc_runner_pod_lifetime_seconds{source=\"phase9-validation-replay\"}. Unit: s. Meaning: 34 s for one historical Pod. Idle: Historical replay remains visible. Active: Requires new observation."
     },
     {
       "title": "P50 / P95 / P99",
       "description": "BRD requirement: Queue wait; job start latency; job duration. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: INSUFFICIENT SAMPLE SIZE: one historical run. HISTOGRAM MIGRATION REQUIRED FOR PRODUCTION. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 27.0
-      },
+      "id": 18,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**INSUFFICIENT SAMPLE SIZE: one historical run. HISTOGRAM MIGRATION REQUIRED FOR PRODUCTION.**"
       },
-      "id": 18,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 27.0,
+        "h": 6,
+        "x": 0
+      }
     },
     {
+      "panels": [],
       "title": "4. RESOURCES",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 33.0
-      },
       "collapsed": false,
       "id": 19,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 33.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: CPU usage; project/runner resource consumption. Metric: k8s_pod_cpu_usage. Query: k8s_pod_cpu_usage{exported_job=\"arc-runners/cherry-local\"}. Unit: short. Meaning: Actual runner Pod CPU in CPU/vCPU. Idle: NO SERIES: no runner Pod exists. Active: Expected while kubelet sees runner Pod.",
+      "title": "Runner Pod CPU",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 34.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 20,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "k8s_pod_cpu_usage{exported_job=\"arc-runners/cherry-local\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 34.0
+      "description": "BRD requirement: CPU usage; project/runner resource consumption. Metric: k8s_pod_cpu_usage. Query: k8s_pod_cpu_usage{exported_job=\"arc-runners/cherry-local\"}. Unit: short. Meaning: Actual runner Pod CPU in CPU/vCPU. Idle: NO SERIES: no runner Pod exists. Active: Expected while kubelet sees runner Pod."
+    },
+    {
+      "title": "Runner Pod memory",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 34.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 21,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Runner Pod CPU",
-      "id": 20,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Memory usage; project/runner resource consumption. Metric: k8s_pod_memory_working_set_bytes. Query: k8s_pod_memory_working_set_bytes{exported_job=\"arc-runners/cherry-local\"}. Unit: bytes. Meaning: Runner Pod working-set bytes. Idle: NO SERIES: no runner Pod exists. Active: Expected while kubelet sees runner Pod.",
       "targets": [
         {
           "refId": "A",
           "expr": "k8s_pod_memory_working_set_bytes{exported_job=\"arc-runners/cherry-local\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 34.0
+      "description": "BRD requirement: Memory usage; project/runner resource consumption. Metric: k8s_pod_memory_working_set_bytes. Query: k8s_pod_memory_working_set_bytes{exported_job=\"arc-runners/cherry-local\"}. Unit: bytes. Meaning: Runner Pod working-set bytes. Idle: NO SERIES: no runner Pod exists. Active: Expected while kubelet sees runner Pod."
+    },
+    {
+      "title": "Grafana CPU / request",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 34.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 22,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Runner Pod memory",
-      "id": 21,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Resource utilization (platform example). Metric: container_cpu_usage / k8s_container_cpu_request. Query: container_cpu_usage{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_cpu_request{exported_job=\"observability/grafana\"}. Unit: percentunit. Meaning: Platform example; runner has no configured CPU request. Idle: Real Grafana ratio. Active: Still Grafana only.",
       "targets": [
         {
           "refId": "A",
           "expr": "container_cpu_usage{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_cpu_request{exported_job=\"observability/grafana\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 34.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Grafana CPU / request",
-      "id": 22,
+      "description": "BRD requirement: Resource utilization (platform example). Metric: container_cpu_usage / k8s_container_cpu_request. Query: container_cpu_usage{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_cpu_request{exported_job=\"observability/grafana\"}. Unit: percentunit. Meaning: Platform example; runner has no configured CPU request. Idle: Real Grafana ratio. Active: Still Grafana only."
+    },
+    {
+      "title": "Grafana memory / limit",
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Resource saturation (platform example). Metric: container_memory_working_set_bytes / k8s_container_memory_limit_bytes. Query: container_memory_working_set_bytes{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_memory_limit_bytes{exported_job=\"observability/grafana\"}. Unit: percentunit. Meaning: Platform saturation example; runner has no configured memory limit. Idle: Real Grafana ratio. Active: Still Grafana only.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 34.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 23,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "container_memory_working_set_bytes{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_memory_limit_bytes{exported_job=\"observability/grafana\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 34.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Grafana memory / limit",
-      "id": 23,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit"
-        }
-      }
+      "description": "BRD requirement: Resource saturation (platform example). Metric: container_memory_working_set_bytes / k8s_container_memory_limit_bytes. Query: container_memory_working_set_bytes{exported_job=\"observability/grafana\"} / on(exported_job) k8s_container_memory_limit_bytes{exported_job=\"observability/grafana\"}. Unit: percentunit. Meaning: Platform saturation example; runner has no configured memory limit. Idle: Real Grafana ratio. Active: Still Grafana only."
     },
     {
       "title": "Runner utilization / saturation",
       "description": "BRD requirement: Runner utilization; resource saturation. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: NOT CURRENTLY COLLECTED: runner CPU/memory requests and limits are absent; GitHub busy state is also not captured. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 40.0
-      },
+      "id": 24,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**NOT CURRENTLY COLLECTED: runner CPU/memory requests and limits are absent; GitHub busy state is also not captured.**"
       },
-      "id": 24,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 40.0,
+        "h": 6,
+        "x": 0
+      }
     },
     {
+      "panels": [],
       "title": "5. RELIABILITY",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 46.0
-      },
       "collapsed": false,
       "id": 25,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 46.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: Job counts. Metric: gha_completed_jobs_total. Query: sum(gha_completed_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener counter since Pod start. Resets on replacement; completed does not necessarily mean succeeded. Idle: NO SERIES until observed job. Active: Increases with completed jobs.",
+      "title": "Completed jobs since listener start",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 47.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 26,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_completed_jobs_total{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 47.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Completed jobs since listener start",
-      "id": 26,
+      "description": "BRD requirement: Job counts. Metric: gha_completed_jobs_total. Query: sum(gha_completed_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener counter since Pod start. Resets on replacement; completed does not necessarily mean succeeded. Idle: NO SERIES until observed job. Active: Increases with completed jobs."
+    },
+    {
+      "title": "Failed jobs [REPLAY]",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Job counts; failure rate. Metric: arc_jobs_failed_total. Query: arc_jobs_failed_total{source=\"phase9-validation-replay\"}. Unit: short. Meaning: Zero job failures in that run; distinct from runner failures. Idle: Historical zero remains visible. Active: New aggregation required.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 47.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 27,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "arc_jobs_failed_total{source=\"phase9-validation-replay\"}"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 47.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Failed jobs [REPLAY]",
-      "id": 27,
+      "description": "BRD requirement: Job counts; failure rate. Metric: arc_jobs_failed_total. Query: arc_jobs_failed_total{source=\"phase9-validation-replay\"}. Unit: short. Meaning: Zero job failures in that run; distinct from runner failures. Idle: Historical zero remains visible. Active: New aggregation required."
+    },
+    {
+      "title": "Container restarts",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner health (ARC controller/listener example). Metric: k8s_container_restarts. Query: sum(k8s_container_restarts{exported_job=~\"arc-systems/.*|arc-runners/.*\"}). Unit: short. Meaning: ARC container restart snapshot; not necessarily a classified failure. Idle: Current ARC restart count. Active: May change after container failure.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 47.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 28,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(k8s_container_restarts{exported_job=~\"arc-systems/.*|arc-runners/.*\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 47.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Container restarts",
-      "id": 28,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
+      "description": "BRD requirement: Runner health (ARC controller/listener example). Metric: k8s_container_restarts. Query: sum(k8s_container_restarts{exported_job=~\"arc-systems/.*|arc-runners/.*\"}). Unit: short. Meaning: ARC container restart snapshot; not necessarily a classified failure. Idle: Current ARC restart count. Active: May change after container failure."
     },
     {
       "title": "Failure rate and runner incidents",
       "description": "BRD requirement: Failure rate; runner health. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: NOT CURRENTLY COLLECTED: durable job denominator, deduplicated runner failures, OOMKilled, FailedScheduling and image-pull event counters. One run cannot establish a useful failure rate. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 47.0
-      },
+      "id": 29,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**NOT CURRENTLY COLLECTED: durable job denominator, deduplicated runner failures, OOMKilled, FailedScheduling and image-pull event counters. One run cannot establish a useful failure rate.**"
       },
-      "id": 29,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 47.0,
+        "h": 6,
+        "x": 18
+      }
     },
     {
+      "panels": [],
       "title": "6. USAGE",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 53.0
-      },
       "collapsed": false,
       "id": 30,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 53.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: Job counts. Metric: gha_started_jobs_total. Query: sum(gha_started_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener counter since Pod start. Resets on replacement. Idle: NO SERIES until observed job. Active: Increases with started jobs.",
+      "title": "Jobs started since listener start",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 54.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 31,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_started_jobs_total{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 54.0
+      "description": "BRD requirement: Job counts. Metric: gha_started_jobs_total. Query: sum(gha_started_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Native listener counter since Pod start. Resets on replacement. Idle: NO SERIES until observed job. Active: Increases with started jobs."
+    },
+    {
+      "title": "Runner hours [REPLAY]",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 54.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 32,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Jobs started since listener start",
-      "id": 31,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner hours. Metric: arc_runner_seconds_total. Query: arc_runner_seconds_total{source=\"phase9-validation-replay\"} / 3600. Unit: h. Meaning: 34 runner seconds / 3600 = 0.00944 hours, one run only. Idle: Historical usage remains visible. Active: New aggregation required.",
       "targets": [
         {
           "refId": "A",
           "expr": "arc_runner_seconds_total{source=\"phase9-validation-replay\"} / 3600"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 54.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Runner hours [REPLAY]",
-      "id": 32,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "h"
-        }
-      }
+      "description": "BRD requirement: Runner hours. Metric: arc_runner_seconds_total. Query: arc_runner_seconds_total{source=\"phase9-validation-replay\"} / 3600. Unit: h. Meaning: 34 runner seconds / 3600 = 0.00944 hours, one run only. Idle: Historical usage remains visible. Active: New aggregation required."
     },
     {
       "title": "Project resource consumption",
       "description": "BRD requirement: Project/runner resource consumption. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: NOT CURRENTLY COLLECTED: runner Pod is absent and current kubelet series lack governed repository/team resource attribution. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 54.0
-      },
+      "id": 33,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**NOT CURRENTLY COLLECTED: runner Pod is absent and current kubelet series lack governed repository/team resource attribution.**"
       },
-      "id": 33,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 54.0,
+        "h": 6,
+        "x": 12
+      }
     },
     {
       "title": "Historical workload trends",
       "description": "BRD requirement: Historical workload trends. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: PARTIAL: Prometheus has only ephemeral 2 h / 100 MB retention; replay is one job, not a long-term trend. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 54.0
-      },
+      "id": 34,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**PARTIAL: Prometheus has only ephemeral 2 h / 100 MB retention; replay is one job, not a long-term trend.**"
       },
-      "id": 34,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 54.0,
+        "h": 6,
+        "x": 18
+      }
     },
     {
+      "panels": [],
       "title": "7. FINOPS",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 60.0
-      },
       "collapsed": false,
       "id": 35,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 60.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
       "title": "Cost capability",
       "description": "BRD requirement: Cost per runner; cost per project. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: COST DATA NOT AVAILABLE IN LOCAL LAB. Enterprise Azure/AKS nodepool billing and approved allocation rules are required. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 61.0
-      },
+      "id": 36,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**COST DATA NOT AVAILABLE IN LOCAL LAB. Enterprise Azure/AKS nodepool billing and approved allocation rules are required.**"
       },
-      "id": 36,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 61.0,
+        "h": 6,
+        "x": 0
+      }
     },
     {
       "title": "Cost per runner / project",
       "description": "BRD requirement: Cost per runner; cost per project. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: FUTURE ENTERPRISE: integrate Azure cost data, project/team attribution and approved Kubecost/OpenCost or equivalent. No fake monetary values. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 61.0
-      },
+      "id": 37,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**FUTURE ENTERPRISE: integrate Azure cost data, project/team attribution and approved Kubecost/OpenCost or equivalent. No fake monetary values.**"
       },
-      "id": 37,
-      "type": "text"
+      "gridPos": {
+        "w": 6,
+        "y": 61.0,
+        "h": 6,
+        "x": 6
+      }
     },
     {
+      "panels": [],
       "title": "8. ARC NATIVE CONTROL PLANE",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 67.0
-      },
       "collapsed": false,
       "id": 38,
-      "panels": [],
-      "type": "row"
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 67.0,
+        "h": 1,
+        "x": 0
+      }
     },
     {
-      "description": "BRD requirement: ARC control plane health. Metric: gha_controller_running_listeners. Query: sum(gha_controller_running_listeners{repository=\"arc-local-lab\"}). Unit: short. Meaning: ARC controller reports active listeners. Idle: 1 Active: 1",
+      "title": "Native running listeners",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 68.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 39,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_controller_running_listeners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 68.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native running listeners",
-      "id": 39,
+      "description": "BRD requirement: ARC control plane health. Metric: gha_controller_running_listeners. Query: sum(gha_controller_running_listeners{repository=\"arc-local-lab\"}). Unit: short. Meaning: ARC controller reports active listeners. Idle: 1 Active: 1"
+    },
+    {
+      "title": "Native failed ephemeral runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner provisioning. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: ARC pending runner objects. Idle: 0 Active: Transient.",
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(gha_controller_pending_ephemeral_runners{repository=\"arc-local-lab\"})"
-        }
-      ],
+      },
       "gridPos": {
-        "h": 6,
         "w": 6,
-        "x": 6,
-        "y": 68.0
+        "y": 68.0,
+        "h": 6,
+        "x": 6
       },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native pending ephemeral runners",
       "id": 40,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner lifecycle. Metric: gha_controller_running_ephemeral_runners. Query: sum(gha_controller_running_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: ARC running ephemeral runners. Idle: 0 Active: Can rise to 1.",
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(gha_controller_running_ephemeral_runners{repository=\"arc-local-lab\"})"
-        }
-      ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 68.0
-      },
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Native running ephemeral runners",
-      "id": 41,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner health. Metric: gha_controller_failed_ephemeral_runners. Query: sum(gha_controller_failed_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Failed runner objects, not failed GitHub jobs. Idle: 0 Active: Expected 0.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_controller_failed_ephemeral_runners{repository=\"arc-local-lab\"})"
         }
       ],
+      "description": "BRD requirement: Runner health. Metric: gha_controller_failed_ephemeral_runners. Query: sum(gha_controller_failed_ephemeral_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Failed runner objects, not failed GitHub jobs. Idle: 0 Active: Expected 0."
+    },
+    {
+      "panels": [],
+      "title": "9. ARC NATIVE DEMAND AND CAPACITY",
+      "collapsed": false,
+      "id": 41,
+      "type": "row",
       "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 68.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native failed ephemeral runners",
-      "id": 42,
+        "w": 24,
+        "y": 74.0,
+        "h": 1,
+        "x": 0
+      }
+    },
+    {
+      "title": "Native assigned jobs",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "title": "9. ARC NATIVE DEMAND AND CAPACITY",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 74.0
       },
-      "collapsed": false,
-      "id": 43,
-      "panels": [],
-      "type": "row"
-    },
-    {
-      "description": "BRD requirement: Job queue / pending demand. Metric: gha_assigned_jobs. Query: sum(gha_assigned_jobs{repository=\"arc-local-lab\"}). Unit: short. Meaning: Jobs assigned to the scale set. Idle: 0 Active: May rise.",
+      "gridPos": {
+        "w": 6,
+        "y": 75.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 42,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_assigned_jobs{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 75.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native assigned jobs",
-      "id": 44,
+      "description": "BRD requirement: Job queue / pending demand. Metric: gha_assigned_jobs. Query: sum(gha_assigned_jobs{repository=\"arc-local-lab\"}). Unit: short. Meaning: Jobs assigned to the scale set. Idle: 0 Active: May rise."
+    },
+    {
+      "title": "Native running jobs",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Job counts. Metric: gha_running_jobs. Query: sum(gha_running_jobs{repository=\"arc-local-lab\"}). Unit: short. Meaning: Jobs currently running according to ARC. Idle: 0 Active: May rise to 1.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 75.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 43,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_running_jobs{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 75.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native running jobs",
-      "id": 45,
+      "description": "BRD requirement: Job counts. Metric: gha_running_jobs. Query: sum(gha_running_jobs{repository=\"arc-local-lab\"}). Unit: short. Meaning: Jobs currently running according to ARC. Idle: 0 Active: May rise to 1."
+    },
+    {
+      "title": "Native busy runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner state. Metric: gha_registered_runners. Query: sum(gha_registered_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: ARC listener-reported gauge. It remained 1 after this run while GitHub API and Kubernetes both reported zero; treat as a diagnostic, not authoritative registration. Idle: May be stale; compare with GitHub API. Active: May rise to 1.",
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(gha_registered_runners{repository=\"arc-local-lab\"})"
-        }
-      ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 75.0
       },
+      "gridPos": {
+        "w": 6,
+        "y": 75.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 44,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Native registered runners (ARC reported)",
-      "id": 46,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner utilization. Metric: gha_busy_runners. Query: sum(gha_busy_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Registered runners executing a job. Idle: 0 Active: May rise to 1.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_busy_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 75.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native busy runners",
-      "id": 47,
+      "description": "BRD requirement: Runner utilization. Metric: gha_busy_runners. Query: sum(gha_busy_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Registered runners executing a job. Idle: 0 Active: May rise to 1."
+    },
+    {
+      "title": "Native idle runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Runner utilization. Metric: gha_idle_runners. Query: sum(gha_idle_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Registered runners not executing a job. Idle: 0 Active: Can briefly rise.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 75.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 45,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_idle_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 81.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native idle runners",
-      "id": 48,
+      "description": "BRD requirement: Runner utilization. Metric: gha_idle_runners. Query: sum(gha_idle_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Registered runners not executing a job. Idle: 0 Active: Can briefly rise."
+    },
+    {
+      "title": "Native min runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Capacity bounds. Metric: gha_min_runners. Query: sum(gha_min_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Scale-set minimum. Idle: 0 Active: 0",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 81.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 46,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_min_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 81.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native min runners",
-      "id": 49,
+      "description": "BRD requirement: Capacity bounds. Metric: gha_min_runners. Query: sum(gha_min_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Scale-set minimum. Idle: 0 Active: 0"
+    },
+    {
+      "title": "Native max runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Capacity bounds. Metric: gha_max_runners. Query: sum(gha_max_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Scale-set maximum. Idle: 2 Active: 2",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 81.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 47,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_max_runners{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 81.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native max runners",
-      "id": 50,
+      "description": "BRD requirement: Capacity bounds. Metric: gha_max_runners. Query: sum(gha_max_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Scale-set maximum. Idle: 2 Active: 2"
+    },
+    {
+      "title": "Native desired runners",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Capacity trends. Metric: gha_desired_runners. Query: sum(gha_desired_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Listener requested runner capacity. Idle: 0 Active: May rise to 1.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 81.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 48,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_desired_runners{repository=\"arc-local-lab\"})"
         }
       ],
+      "description": "BRD requirement: Capacity trends. Metric: gha_desired_runners. Query: sum(gha_desired_runners{repository=\"arc-local-lab\"}). Unit: short. Meaning: Listener requested runner capacity. Idle: 0 Active: May rise to 1."
+    },
+    {
+      "panels": [],
+      "title": "10. ARC NATIVE JOBS AND LATENCY",
+      "collapsed": false,
+      "id": 49,
+      "type": "row",
       "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 81.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native desired runners",
-      "id": 51,
+        "w": 24,
+        "y": 87.0,
+        "h": 1,
+        "x": 0
+      }
+    },
+    {
+      "title": "Native jobs started since listener start",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "title": "Registered gauge discrepancy",
-      "description": "BRD requirement: Runner state; metric reliability. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: OBSERVED: gha_registered_runners remained 1 after workflow completion and Pod deletion, while GitHub Actions runner API returned 0. Use GitHub API and Kubernetes for final deregistration proof; investigate ARC metric behavior before production alerting. Idle: gap remains. Active: requires instrumentation or enterprise integration.",
+      },
       "gridPos": {
-        "h": 6,
         "w": 6,
-        "x": 0,
-        "y": 87.0
+        "y": 88.0,
+        "h": 6,
+        "x": 0
       },
-      "options": {
-        "mode": "markdown",
-        "content": "**OBSERVED: gha_registered_runners remained 1 after workflow completion and Pod deletion, while GitHub Actions runner API returned 0. Use GitHub API and Kubernetes for final deregistration proof; investigate ARC metric behavior before production alerting.**"
+      "id": 50,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "id": 52,
-      "type": "text"
-    },
-    {
-      "title": "10. ARC NATIVE JOBS AND LATENCY",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 93.0
-      },
-      "collapsed": false,
-      "id": 53,
-      "panels": [],
-      "type": "row"
-    },
-    {
-      "description": "BRD requirement: Job counts. Metric: gha_started_jobs_total. Query: sum(gha_started_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Raw counter for this one-run lab; resets on listener replacement. Use rate/increase for ongoing trends after a baseline scrape. Idle: NO SERIES before job. Active: One observed job.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_started_jobs_total{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 94.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native jobs started since listener start",
-      "id": 54,
+      "description": "BRD requirement: Job counts. Metric: gha_started_jobs_total. Query: sum(gha_started_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Raw counter for this one-run lab; resets on listener replacement. Use rate/increase for ongoing trends after a baseline scrape. Idle: NO SERIES before job. Active: One observed job."
+    },
+    {
+      "title": "Native jobs completed since listener start",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Job counts. Metric: gha_completed_jobs_total. Query: sum(gha_completed_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Raw counter for this one-run lab; resets on listener replacement. Completion is not itself success. Idle: NO SERIES before job. Active: One observed completion.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 88.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 51,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_completed_jobs_total{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 94.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native jobs completed since listener start",
-      "id": 55,
+      "description": "BRD requirement: Job counts. Metric: gha_completed_jobs_total. Query: sum(gha_completed_jobs_total{repository=\"arc-local-lab\"}). Unit: short. Meaning: Raw counter for this one-run lab; resets on listener replacement. Completion is not itself success. Idle: NO SERIES before job. Active: One observed completion."
+    },
+    {
+      "title": "Native startup samples",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
-      }
-    },
-    {
-      "description": "BRD requirement: Job start latency. Metric: gha_job_startup_duration_seconds_count. Query: sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: short. Meaning: Histogram observations since listener start; resets on replacement. Idle: NO SERIES before job. Active: One sample observed.",
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 88.0,
+        "h": 6,
+        "x": 12
+      },
+      "id": 52,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 94.0
+      "description": "BRD requirement: Job start latency. Metric: gha_job_startup_duration_seconds_count. Query: sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: short. Meaning: Histogram observations since listener start; resets on replacement. Idle: NO SERIES before job. Active: One sample observed."
+    },
+    {
+      "title": "Native startup average",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 88.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 53,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Native startup samples",
-      "id": 56,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Job start latency. Metric: gha_job_startup_duration_seconds. Query: sum(gha_job_startup_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: s. Meaning: Histogram sum/count for samples since listener start; resets on replacement. Idle: NO SERIES before job. Active: One observed startup duration.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_job_startup_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 94.0
+      "description": "BRD requirement: Job start latency. Metric: gha_job_startup_duration_seconds. Query: sum(gha_job_startup_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_startup_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: s. Meaning: Histogram sum/count for samples since listener start; resets on replacement. Idle: NO SERIES before job. Active: One observed startup duration."
+    },
+    {
+      "title": "Native execution samples",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 94.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 54,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Native startup average",
-      "id": 57,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Job duration. Metric: gha_job_execution_duration_seconds_count. Query: sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: short. Meaning: Execution histogram samples since listener start; resets on replacement. Idle: NO SERIES before job. Active: One sample observed.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 0,
-        "y": 100.0
+      "description": "BRD requirement: Job duration. Metric: gha_job_execution_duration_seconds_count. Query: sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: short. Meaning: Execution histogram samples since listener start; resets on replacement. Idle: NO SERIES before job. Active: One sample observed."
+    },
+    {
+      "title": "Native execution average",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
       },
+      "gridPos": {
+        "w": 6,
+        "y": 94.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 55,
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "type": "stat",
-      "title": "Native execution samples",
-      "id": 58,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      }
-    },
-    {
-      "description": "BRD requirement: Job duration. Metric: gha_job_execution_duration_seconds. Query: sum(gha_job_execution_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: s. Meaning: Execution histogram sum/count since listener start; resets on replacement. Idle: NO SERIES before job. Active: One observed execution duration.",
       "targets": [
         {
           "refId": "A",
           "expr": "sum(gha_job_execution_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"})"
         }
       ],
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 100.0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "type": "stat",
-      "title": "Native execution average",
-      "id": 59,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      }
+      "description": "BRD requirement: Job duration. Metric: gha_job_execution_duration_seconds. Query: sum(gha_job_execution_duration_seconds_sum{repository=\"arc-local-lab\"}) / sum(gha_job_execution_duration_seconds_count{repository=\"arc-local-lab\"}). Unit: s. Meaning: Execution histogram sum/count since listener start; resets on replacement. Idle: NO SERIES before job. Active: One observed execution duration."
     },
     {
       "title": "Native latency percentiles",
       "description": "BRD requirement: P50 / P95 / P99. Metric/query: NOT CURRENTLY COLLECTED. Unit: N/A. Meaning: INSUFFICIENT SAMPLE SIZE for meaningful P50/P95/P99. Future query: histogram_quantile(0.95, sum by (le) (rate(gha_job_startup_duration_seconds_bucket[5m]))). Idle: gap remains. Active: requires instrumentation or enterprise integration.",
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 100.0
-      },
+      "id": 56,
+      "type": "text",
       "options": {
         "mode": "markdown",
         "content": "**INSUFFICIENT SAMPLE SIZE for meaningful P50/P95/P99. Future query: histogram_quantile(0.95, sum by (le) (rate(gha_job_startup_duration_seconds_bucket[5m]))).**"
       },
+      "gridPos": {
+        "w": 6,
+        "y": 94.0,
+        "h": 6,
+        "x": 12
+      }
+    },
+    {
+      "panels": [],
+      "title": "11. RUNNER CLEANUP TRUTH",
+      "collapsed": false,
+      "id": 57,
+      "type": "row",
+      "gridPos": {
+        "w": 24,
+        "y": 100.0,
+        "h": 1,
+        "x": 0
+      }
+    },
+    {
+      "title": "Actual runner cleanup state",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "ACTIVE",
+                  "color": "blue"
+                },
+                "2": {
+                  "text": "INCONSISTENT / ARC REPORT",
+                  "color": "orange"
+                },
+                "0": {
+                  "text": "CLEAN",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "UNKNOWN",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 101.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 58,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((clamp_max(((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))), 1) + 2 * (((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) == bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) > bool 0)) and on() (((time() - max(timestamp(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) or vector(3)"
+        }
+      ],
+      "description": "BRD requirement: Runner state; cleanup behavior. Metric: k8s_pod_phase + gha_controller_* + gha_desired_runners + gha_registered_runners. Query: ((clamp_max(((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))), 1) + 2 * (((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) == bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) > bool 0)) and on() (((time() - max(timestamp(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) or vector(3). Unit: short. Meaning: 0 CLEAN, 1 ACTIVE, 2 INCONSISTENT / ARC REPORT, 3 UNKNOWN. The raw ARC registration value only flags disagreement; actual lifecycle comes from guarded Pod count, controller pending/running and desired state. Idle: CLEAN when all required live sources agree at zero. Active: ACTIVE while any lifecycle signal is positive. Stale ARC: INCONSISTENT / ARC REPORT if actual lifecycle is zero but ARC reports registration.. Classification: AUTHORITATIVE LIFECYCLE SIGNAL."
+    },
+    {
+      "title": "Runner Pod count",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 101.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 59,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) or vector(-1)"
+        }
+      ],
+      "description": "BRD requirement: Runner state; cleanup behavior. Metric: k8s_pod_phase. Query: ((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) or vector(-1). Unit: short. Meaning: Counts observed cherry-local Runner Pods by the discovered exported_job label; -1 means UNKNOWN because the source is missing or stale. Zero is guarded by Collector up and a fresh cluster Pod-phase series. Idle: 0 Active: One or two Pods. Stale ARC: 0 even if ARC registration remains positive.. Classification: AUTHORITATIVE LIFECYCLE SIGNAL."
+    },
+    {
+      "title": "Running ephemeral runners",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 101.0,
+        "h": 6,
+        "x": 12
+      },
       "id": 60,
-      "type": "text"
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})"
+        }
+      ],
+      "description": "BRD requirement: Runner lifecycle; cleanup behavior. Metric: gha_controller_running_ephemeral_runners. Query: sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}). Unit: short. Meaning: ARC controller count of EphemeralRunner objects in running state; corroborates Pod state, not GitHub registration. Idle: 0 Active: Can rise to 1 or 2. Stale ARC: 0 while ARC registration may still report 1.. Classification: SUPPORTING SIGNAL."
+    },
+    {
+      "title": "Pending ephemeral runners",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 101.0,
+        "h": 6,
+        "x": 18
+      },
+      "id": 61,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})"
+        }
+      ],
+      "description": "BRD requirement: Runner provisioning; cleanup behavior. Metric: gha_controller_pending_ephemeral_runners. Query: sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}). Unit: short. Meaning: ARC controller count of EphemeralRunner objects in pending state; corroborates provisioning. Idle: 0 Active: May rise before running. Stale ARC: 0 while ARC registration may still report 1.. Classification: SUPPORTING SIGNAL."
+    },
+    {
+      "title": "Native registered runners (ARC reported)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 107.0,
+        "h": 6,
+        "x": 0
+      },
+      "id": 62,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"})"
+        }
+      ],
+      "description": "BRD requirement: Runner state. Metric: gha_registered_runners. Query: sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}). Unit: short. Meaning: Raw value reported by the ARC listener. It may retain the last recorded runner-scale-set statistic after actual cleanup. Do not use this panel alone to decide whether an ephemeral runner exists. Idle: May be stale; compare with platform state. Active: May rise while runners register. Stale ARC: Shows the unmodified ARC value, including 1 when real runner counts are 0.. Classification: ARC DIAGNOSTIC SIGNAL."
+    },
+    {
+      "title": "ARC registration discrepancy",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "STALE ARC REPORT",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "REGISTRATION PENDING",
+                  "color": "blue"
+                },
+                "0": {
+                  "text": "CONSISTENT",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "UNKNOWN",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "w": 6,
+        "y": 107.0,
+        "h": 6,
+        "x": 6
+      },
+      "id": 63,
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) == bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) > bool 0) + 2 * (((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) > bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) == bool 0)) and on() (((time() - max(timestamp(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) or vector(3)"
+        }
+      ],
+      "description": "BRD requirement: Runner state; metric reliability. Metric: k8s_pod_phase + gha_controller_* + gha_desired_runners + gha_registered_runners. Query: (((((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) == bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) > bool 0) + 2 * (((((count(k8s_pod_phase{exported_job=\"arc-runners/cherry-local\"}) or on() (0 * count(k8s_pod_phase{job=\"otel-collector\"}))) and on() (count(k8s_pod_phase{job=\"otel-collector\"}) > 0) and on() ((time() - max(timestamp(k8s_pod_phase{job=\"otel-collector\"}))) < 120) and on() (up{job=\"otel-collector\",exported_job=\"\"} == 1)) + (sum(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"})) + (sum(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) and on() (((time() - max(timestamp(gha_controller_pending_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_controller_running_ephemeral_runners{namespace=\"arc-runners\",name=\"cherry-local\"}))) < 120) and on() ((time() - max(timestamp(gha_desired_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) > bool 0) * (sum(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}) == bool 0)) and on() (((time() - max(timestamp(gha_registered_runners{namespace=\"arc-runners\",repository=\"arc-local-lab\"}))) < 120))) or vector(3). Unit: short. Meaning: 0 CONSISTENT, 1 STALE ARC REPORT, 2 REGISTRATION PENDING, 3 UNKNOWN. This is diagnostic disagreement, not a runner failure. Idle: CONSISTENT if actual lifecycle and ARC registration are both zero. Active: CONSISTENT when both are positive, or REGISTRATION PENDING during provisioning. Stale ARC: STALE ARC REPORT when actual lifecycle is clean and ARC registration is positive.. Classification: ARC DIAGNOSTIC SIGNAL."
     }
   ]
 }
