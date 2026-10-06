@@ -1,0 +1,52 @@
+flowchart TB
+  subgraph GH["[External service][GitHub.com] — cherrykrishcopilot2/arc-local-lab"]
+    MANUAL["[Trigger][workflow_dispatch]<br/>Manual trigger only"]
+    WF["[File][.github/workflows/arc-local-test.yml]<br/>[Workflow][ARC Local Runner Validation]<br/>[Job][validate-arc-runner]<br/>runs-on: cherry-local; timeout: 10 minutes<br/>Validation step waits 15 seconds"]
+    CON["[File][.github/workflows/arc-concurrency-test.yml]<br/>[Workflow][ARC Concurrency Validation]<br/>matrix slot: 1, 2, 3; max-parallel: 3<br/>Each slot waits 45 seconds"]
+    QUEUE["[GitHub Actions][job queue / runner scale-set service]<br/>Select scale set named cherry-local<br/>Third concurrent job waits when capacity is 2"]
+    RESULT["[GitHub Actions][job result and logs]<br/>Run ID; numeric Job ID; runner ID/name<br/>Job status, conclusion, started_at, completed_at"]
+    MANUAL --> WF
+    MANUAL --> CON
+    WF --> QUEUE
+    CON --> QUEUE
+  end
+
+  subgraph SYSTEMS["[Namespace][arc-systems]"]
+    CTRL["[Deployment][arc-gha-rs-controller]<br/>[Container][manager] — /manager<br/>ghcr.io/actions/gha-runner-scale-set-controller:0.14.2<br/>[ServiceAccount][arc-gha-rs-controller]<br/>Native metrics: Pod :8080 /metrics"]
+    AL["[AutoscalingListener][generated]<br/>[Pod][cherry-local-&lt;generated&gt;-listener]<br/>Historical example: cherry-local-5c548b9f-listener<br/>Long-polls GitHub scale-set messages<br/>Native metrics: Pod :8080 /metrics"]
+    CRBAC["[ClusterRole/Binding][arc-gha-rs-controller]<br/>[Role/Binding][arc-gha-rs-controller-listener]<br/>Controller resource reconciliation permissions"]
+    CRBAC -.-> CTRL
+  end
+
+  subgraph RUNNERS["[Namespace][arc-runners]"]
+    SECRET["[Secret][arc-github-auth]<br/>github_token — value omitted<br/>Referenced by githubConfigSecret"]
+    ARS["[AutoscalingRunnerSet][cherry-local]<br/>githubConfigUrl: repository URL<br/>runnerScaleSetName: cherry-local<br/>minRunners: 0; maxRunners: 2<br/>Source: helm/runner-values.yaml"]
+    RBAC["[Role/Binding][cherry-local-gha-rs-manager]<br/>Binds controller SA from arc-systems<br/>[ServiceAccount][cherry-local-gha-rs-no-permission]<br/>Used by ephemeral runner Pods"]
+    ERS["[EphemeralRunnerSet][cherry-local-&lt;generated&gt;]<br/>Retained sidecar-era example: cherry-local-pnptz<br/>Desired/current replicas track ephemeral capacity<br/>Listener patches desired capacity"]
+    ER["[EphemeralRunner][cherry-local-&lt;set&gt;-runner-&lt;suffix&gt;]<br/>One short-lived runner identity per job"]
+    POD["[Pod][cherry-local-&lt;set&gt;-runner-&lt;suffix&gt;]<br/>restartPolicy: Never<br/>One main runner + one native telemetry sidecar<br/>Runner name and Pod name are correlated externally"]
+    RUNNER["[Container][runner]<br/>ghcr.io/actions/actions-runner:latest<br/>/home/runner/run.sh<br/>Receives ephemeral runner configuration<br/>Executes one GitHub Actions job"]
+    SIDE["[Container][runner-telemetry]<br/>initContainer with restartPolicy: Always<br/>Python 3.13.15 Alpine, digest pinned<br/>Starts before runner; exits after runner"]
+    END["[Lifecycle][job finishes]<br/>Completion hook executes<br/>Runner exits / deregisters<br/>Kubernetes terminates native sidecar<br/>ARC reconciles completed runner resources"]
+    IDLE["[Idle state][scale to zero]<br/>Runner Pods: 0; EphemeralRunners: 0<br/>EphemeralRunnerSet desired/current: 0/0<br/>GitHub runner API confirms deregistration<br/>Controller/listener/observability remain"]
+    SECRET -.-> ARS
+    RBAC -.-> ARS
+    ARS -.->|"Configuration / ownership"| ERS
+    ERS -.->|"Owns generated runners"| ER
+    ER -.->|"Owns job Pod"| POD
+    POD --- RUNNER
+    POD --- SIDE
+    RUNNER --> END
+    END --> IDLE
+  end
+
+  ARS -->|"Controller watches and reconciles via Kubernetes API"| CTRL
+  SECRET -.->|"ARC authentication; never mounted into telemetry sidecar"| CTRL
+  CTRL -->|"Create / reconcile listener"| AL
+  CTRL -->|"Create / reconcile runner set and runner Pods"| ERS
+  CTRL --> ER
+  AL -->|"Outbound HTTPS :443 — scale-set long poll"| QUEUE
+  QUEUE -->|"Demand returned on outbound connection"| AL
+  AL -->|"Patch EphemeralRunnerSet replicas via Kubernetes API"| ERS
+  RUNNER -->|"Outbound HTTPS :443 — job session, logs and result"| RESULT
+  RESULT -->|"Job completion reflected in ARC / runner state"| END

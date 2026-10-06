@@ -1,0 +1,30 @@
+flowchart TB
+  WATCH["[Host process][scripts/08f-job-runner-correlation.ps1]<br/>-Watch -OneWorkflow -PollSeconds 3<br/>Baseline old runs → READY FOR NEXT WORKFLOW<br/>Observes a later manual dispatch; does not trigger it"]
+  GHA["[GitHub API][gh api over HTTPS :443]<br/>repos/cherrykrishcopilot2/arc-local-lab/actions/runs<br/>.../actions/runs/&lt;run-id&gt;/jobs<br/>.../actions/runners<br/>GitHub CLI authentication is separate from ARC PAT"]
+  K8S["[Kubernetes API][kubectl, context minikube]<br/>Read AutoscalingRunnerSet cherry-local<br/>Read EphemeralRunnerSets / EphemeralRunners / runner Pods<br/>Host configured API port: 49986"]
+  MATCH["[Correlation rule][exact observed identity match]<br/>GitHub job.runner_name = observed EphemeralRunner.name<br/>= observed runner Pod.name<br/>Job ID / run ID / runner ID come from GitHub API<br/>Missing identity remains unknown"]
+  FILES["[Files][observability/job-correlation/]<br/>correlation.json — historical bounded record<br/>live-correlation.json — changing live record<br/>live-events-<UTC timestamp>.jsonl — lifecycle events<br/>live-samples-<UTC timestamp>.csv — sampled state"]
+  GAUGE["[OTLP gauge][arc.job.runner.info]<br/>Local :14319 → otel-collector Service :4318<br/>/v1/metrics<br/>LOCAL POC: bounded unique job/run/runner/Pod labels<br/>snapshot version changes as lifecycle changes"]
+  PIPE["[Metric path][OTel → Prometheus]<br/>Processed exporter :8889 → scrape every 15 seconds<br/>Normalized metric: arc_job_runner_info"]
+  EXPLORER["[Grafana dashboard][arc-job-runner-explorer]<br/>17 panels; 4 variables; refresh 15 seconds<br/>Select Job ID → proven runner Pod → kubelet CPU/memory<br/>Historical one-shot lookup: last_over_time(...[2h])<br/>Latest snapshot selected per Job ID"]
+  CHECK["[Cleanup verification][external observations]<br/>GitHub job status completed<br/>Runner Pods = 0; EphemeralRunners = 0<br/>EphemeralRunnerSet desired/current = 0/0<br/>AutoscalingRunnerSet currentRunners = 0<br/>Then GitHub runner API count = 0"]
+  CLEAN["[Record][cleanup_state=CLEAN]<br/>Observed after external verification<br/>Exact deletion timestamp may remain unknown"]
+  NATIVE["[Native metric][gha_registered_runners]<br/>Listener-reported diagnostic<br/>Historical stale value 1 existed while actual runners were 0<br/>Never use this gauge alone as cleanup proof"]
+  OPERATIONS["[Grafana dashboard][arc-local-lifecycle]<br/>63 panels / 11 sections<br/>Cleanup codes: 0 CLEAN; 1 ACTIVE<br/>2 INCONSISTENT / ARC REPORT; 3 UNKNOWN<br/>Absent/stale required telemetry → UNKNOWN<br/>GitHub API is external corroboration, not a continuous dashboard source"]
+  OBSERVER["[Read-only native observer][scripts/13-observe-arc-native.ps1]<br/>Default 5-second samples; 180-second window<br/>Kubernetes Pod proxy → controller/listener :8080 /metrics<br/>CSV: observability/arc-native/evidence/native-live-samples.csv"]
+  WATCH -->|"Poll approximately every 3 seconds"| GHA
+  WATCH --> K8S
+  GHA --> MATCH
+  K8S --> MATCH
+  MATCH --> FILES
+  MATCH --> GAUGE
+  GAUGE --> PIPE
+  PIPE --> EXPLORER
+  GHA --> CHECK
+  K8S --> CHECK
+  CHECK --> CLEAN
+  CLEAN --> FILES
+  CLEAN --> GAUGE
+  NATIVE --> OPERATIONS
+  PIPE --> OPERATIONS
+  K8S --> OBSERVER

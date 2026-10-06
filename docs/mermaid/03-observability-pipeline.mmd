@@ -1,0 +1,69 @@
+flowchart LR
+  subgraph SOURCES["[Sources][ARC, Kubernetes, host observer, runner]"]
+    C["[Pod][ARC controller]<br/>arc-systems; :8080 /metrics<br/>gha_controller_* ephemeral-runner gauges"]
+    L["[Pod][ARC listener]<br/>arc-systems; :8080 /metrics<br/>gha_desired_runners; gha_registered_runners<br/>gha_started_jobs_total; gha_completed_jobs_total<br/>Startup / execution histograms"]
+    API["[Kubernetes API][kubernetes.default.svc]<br/>HTTPS :443<br/>Pod metadata, cluster state, Events"]
+    KL["[Node][minikube kubelet]<br/>HTTPS node-IP :10250<br/>Pod/container CPU and memory<br/>ServiceAccount authentication<br/>Local insecure_skip_verify: true"]
+    HOST["[Process][PowerShell observer]<br/>scripts/08f-job-runner-correlation.ps1<br/>scripts/08d-brd-arc-telemetry.ps1<br/>Custom lifecycle/correlation OTLP"]
+    SIDE["[Container][runner-telemetry]<br/>OTLP/HTTP logs, metrics, derived traces<br/>http://otel-collector.observability.svc.cluster.local:4318<br/>/v1/logs; /v1/metrics; /v1/traces"]
+  end
+
+  subgraph OBS["[Namespace][observability]"]
+    SVC["[Service][otel-collector] — ClusterIP<br/>4317 → Pod 4317: OTLP/gRPC<br/>4318 → Pod 4318: OTLP/HTTP<br/>8889 → Pod 8889: exported metrics"]
+    subgraph OTEL["[Deployment][otel-collector] — one replica; contrib 0.160.0"]
+      NATIVE["[Receiver][prometheus/arc-native]<br/>Pod discovery only in arc-systems<br/>Components: controller-manager / runner-scale-set-listener<br/>Port name: metrics; phase: Running<br/>Scrape every 10 seconds"]
+      K8S["[Receivers][k8s_cluster; k8s_events]<br/>Cluster metrics every 10 seconds<br/>Kubernetes Events → logs"]
+      KUBELET["[Receiver][kubeletstats]<br/>Collect every 20 seconds"]
+      OTLP["[Receiver][otlp]<br/>0.0.0.0:4317 / 0.0.0.0:4318"]
+      SELF["[Collector internal telemetry][Pod :8888 /metrics]<br/>[Receiver][prometheus] self-scrape every 10 seconds"]
+      PROC["[Processors][k8s_attributes → memory_limiter → batch]<br/>Pod association: IP / UID / connection<br/>Memory check every 5 seconds<br/>80 percent limit; 25 percent spike allowance"]
+      MET["[Pipeline][metrics]<br/>otlp + prometheus + prometheus/arc-native<br/>+ k8s_cluster + kubeletstats"]
+      LOG["[Pipeline][logs]<br/>otlp + k8s_events"]
+      TRACE["[Pipeline][traces]<br/>otlp — derived operational spans"]
+      EXP["[Exporter][prometheus]<br/>0.0.0.0:8889 /metrics<br/>Processed numeric metrics"]
+      DEBUG["[Exporter][debug]<br/>Basic verbosity → Collector stdout<br/>Logs / traces have no durable search backend"]
+      HEALTH["[Extension][health_check]<br/>Pod-IP :13133<br/>Readiness / liveness"]
+      NATIVE --> PROC
+      K8S --> PROC
+      KUBELET --> PROC
+      OTLP --> PROC
+      SELF --> PROC
+      PROC --> MET
+      PROC --> LOG
+      PROC --> TRACE
+      MET --> EXP
+      MET --> DEBUG
+      LOG --> DEBUG
+      TRACE --> DEBUG
+    end
+    PC["[ConfigMap][otel-collector]<br/>relay configuration<br/>Source: observability/otel/values.yaml<br/>Mount: /conf/relay.yaml"]
+    RBAC["[ServiceAccount][otel-collector]<br/>[ClusterRole/Binding][otel-collector]<br/>Read-only Kubernetes telemetry access"]
+    PS["[Service][prometheus-server]<br/>HTTP :80 → Pod :9090<br/>prometheus-server.observability.svc.cluster.local"]
+    PROM["[Deployment][prometheus-server]<br/>Prometheus 3.15.0; one replica<br/>Scrapes otel-collector:8889 every 15 seconds<br/>TSDB /data on emptyDir<br/>Retention: 2 hours / 100 MB"]
+    PCM["[ConfigMap][prometheus-server]<br/>Source: observability/prometheus/values.yaml<br/>Mount: /etc/config/prometheus.yml"]
+    GS["[Service][grafana]<br/>HTTP :80 → Pod :3000<br/>grafana.observability.svc.cluster.local"]
+    GRAF["[Deployment][grafana]<br/>Grafana 13.2.2; one replica<br/>[Datasource][Prometheus] — uid prometheus<br/>URL: http://prometheus-server.observability.svc.cluster.local<br/>Proxy access; dashboard refresh every 15 seconds"]
+    GCM["[ConfigMaps][grafana; grafana-dashboards-default]<br/>observability/grafana/values.yaml<br/>dashboards/arc-local-lifecycle.json — 63 panels<br/>dashboards/arc-job-runner-explorer.json — 17 panels<br/>Datasource and dashboard file provisioning"]
+    ADM["[Secret][grafana-admin]<br/>Keys: admin-user; admin-password"]
+    PC -.-> OTEL
+    RBAC -.-> OTEL
+    PCM -.-> PROM
+    EXP -->|"Exposed through Collector Service :8889"| SVC
+    SVC -->|"HTTP GET /metrics, Prometheus initiated"| PROM
+    PS --> PROM
+    GRAF -->|"PromQL /api/v1/query or query_range, HTTP :80"| PS
+    GS --> GRAF
+    GCM -.-> GRAF
+    ADM -.-> GRAF
+  end
+
+  C -->|"OTel pulls HTTP :8080 /metrics"| NATIVE
+  L -->|"OTel pulls HTTP :8080 /metrics"| NATIVE
+  API -->|"List/watch via HTTPS :443"| K8S
+  API -->|"Metadata list/watch"| PROC
+  KL -->|"OTel pulls authenticated HTTPS :10250"| KUBELET
+  SIDE -->|"Cluster DNS / TCP :4318"| SVC
+  SVC -->|"OTLP ingress ports 4317 / 4318"| OTLP
+  HOST -->|"Local :14319 watcher or :14318 BRD → port-forward :4318"| SVC
+  BROWSER["[Browser][local Grafana UI]<br/>http://127.0.0.1:13000<br/>Temporary localhost-only kubectl port-forward<br/>scripts/11-validate-grafana.ps1 default"]
+  BROWSER -->|"Host :13000 → Service :80 → Pod :3000"| GS

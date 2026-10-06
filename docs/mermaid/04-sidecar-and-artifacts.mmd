@@ -1,0 +1,44 @@
+flowchart TB
+  SRC["[Directory][observability/runner-sidecar/]<br/>agent.py; artifact_store.py<br/>job-started.sh; job-completed.sh; hook-event.js<br/>artifact-snapshot.js"]
+  CM["[ConfigMap][runner-telemetry-code] — arc-runners<br/>Saved runner-telemetry-configmap.yaml contains only:<br/>agent.py; hook-event.js; job-started.sh; job-completed.sh<br/>Saved snapshot predates artifact support"]
+  GAP["[Packaging gap][latest source vs saved ConfigMap]<br/>Latest agent.py imports artifact_store.py<br/>Workflow invokes artifact-snapshot.js<br/>Both additional files are absent from saved ConfigMap<br/>Latest artifact path is not proven installed"]
+  SRC -.->|"Source for generated ConfigMap"| CM
+  SRC -.-> GAP
+  CM -.-> GAP
+
+  subgraph POD["[Pod][cherry-local-&lt;set&gt;-runner-&lt;suffix&gt;] — arc-runners"]
+    CODE["[Volume][runner-telemetry-code]<br/>ConfigMap → /opt/runner-telemetry<br/>Read-only; mode 0555"]
+    RUNNER["[Container][runner]<br/>/home/runner/run.sh<br/>Bundled Node: /home/runner/externals/node24/bin/node"]
+    START["[Hook][ACTIONS_RUNNER_HOOK_JOB_STARTED]<br/>/opt/runner-telemetry/job-started.sh<br/>Node hook-event.js job.started"]
+    STEPS["[Workflow steps][validate-arc-runner]<br/>Validation → prepare safe snapshot → upload artifact<br/>Preparation / upload: always(), continue-on-error"]
+    COMPLETE["[Hook][ACTIONS_RUNNER_HOOK_JOB_COMPLETED]<br/>/opt/runner-telemetry/job-completed.sh<br/>Node hook-event.js job.completed<br/>Runs after workflow artifact-upload step"]
+    INBOX["[Volume][runner-telemetry] — emptyDir<br/>/var/run/runner-telemetry/events/*.json<br/>Hook writes temporary file → atomic rename<br/>Raw inbox is never uploaded"]
+    DIAG["[Volume][runner-diagnostics] — emptyDir<br/>/home/runner/_diag<br/>Runner writes; sidecar mounts read-only<br/>Raw diagnostics are never uploaded"]
+    AGENT["[Native sidecar][runner-telemetry]<br/>python3 -u /opt/runner-telemetry/agent.py<br/>Poll shared files every 1 second<br/>25m CPU / 32Mi request; 100m CPU / 128Mi limit<br/>UID/GID 1001; read-only root filesystem<br/>No GitHub API or Kubernetes API calls"]
+    DOWN["[Downward API][Pod identity]<br/>POD_NAME; POD_UID; POD_NAMESPACE; NODE_NAME<br/>ARC_SCALE_SET=cherry-local"]
+    SIGNALS["[Signals][OTLP/HTTP]<br/>runner.telemetry.started; runner.job.started/completed<br/>Allowlisted diagnostic phrases<br/>runner.telemetry.events → normalized counter<br/>runner.job.lifecycle → derived trace"]
+    SAFE["[Files][artifact-safe live staging]<br/>/var/run/runner-telemetry/artifacts/<br/>manifest.json<br/>events/telemetry-started.json; events/job-started.json<br/>diagnostics/runner-sanitized.log; worker-sanitized.log<br/>sidecar/runner-telemetry.log"]
+    FREEZE["[Script][artifact-snapshot.js]<br/>Second credential scan; named files only<br/>Atomic frozen snapshot: artifacts/upload/<br/>manifest.artifact_snapshot_cutoff set<br/>manifest.completion_hook_included=false"]
+    STOP["[Shutdown][runner exits → sidecar SIGTERM]<br/>One final bounded scan / flush<br/>Pod deletion destroys emptyDir contents"]
+    CODE -.-> RUNNER
+    CODE -.-> AGENT
+    RUNNER --> START
+    START --> STEPS
+    STEPS --> COMPLETE
+    START -->|"Atomic local JSON; hook does not wait on network"| INBOX
+    COMPLETE --> INBOX
+    RUNNER --> DIAG
+    INBOX --> AGENT
+    DIAG -->|"Only fixed allowlisted phrases"| AGENT
+    DOWN -.-> AGENT
+    AGENT --> SIGNALS
+    AGENT -->|"Latest source design; requires artifact_store.py"| SAFE
+    SAFE --> FREEZE
+    STEPS -->|"Before completion hook; requires snapshot script in mount"| FREEZE
+    COMPLETE --> STOP
+  end
+
+  CM -.-> CODE
+  SIGNALS -->|"HTTP :4318 /v1/logs, /v1/metrics, /v1/traces"| OTEL["[Service][otel-collector]<br/>observability namespace"]
+  FREEZE -->|"Upload over outbound HTTPS :443"| UPLOAD["[Action][actions/upload-artifact v7.0.1]<br/>Pinned commit: 043fb46d1a93c77aae656e7c1c64a875d1fc6a0a<br/>Artifact: runner-telemetry-&lt;run-id&gt;-attempt-&lt;attempt&gt;<br/>Retention: 7 days"]
+  GAP -.->|"Deployment verification needed before relying on this path"| SAFE

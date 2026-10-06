@@ -1,0 +1,44 @@
+flowchart TB
+  subgraph HOST["[Host][Windows laptop] — C:/Users/CharanSaiM/arc-local-lab"]
+    PINS["[File][config/versions.psd1]<br/>ARC charts 0.14.2; OTel chart 0.173.1 / app 0.160.0<br/>Prometheus chart 29.33.1 / app 3.15.0<br/>Grafana chart 13.2.5 / app 13.2.2"]
+    PRE["[Scripts][00-assess.ps1; 01-prerequisites.ps1]<br/>scripts/02-minikube.ps1<br/>minikube start --profile=minikube --driver=docker<br/>--cpus=3 --memory=3072"]
+    DOCKER["[Application][Docker Desktop]<br/>Linux container engine"]
+    KUBE["[CLI][kubectl]<br/>[Context][minikube]<br/>Host kubeconfig: C:/Users/CharanSaiM/.kube/config<br/>Configured server: HTTPS 127.0.0.1:49986<br/>API unavailable during this inspection"]
+    HC["[Helm 3 release][arc]<br/>scripts/03-install-arc-controller.ps1<br/>helm/controller-values.yaml<br/>gha-runner-scale-set-controller 0.14.2"]
+    AUTH["[Script][scripts/04-create-github-auth-secret.ps1]<br/>Interactive PAT input<br/>Secret submitted through stdin<br/>Only Secret name appears in values files"]
+    HR["[Helm 3 release][cherry-local]<br/>scripts/04-install-runner-scale-set.ps1<br/>helm/runner-values.yaml<br/>gha-runner-scale-set 0.14.2"]
+    HO["[Helm 4 release][otel-collector]<br/>observability/otel/values.yaml<br/>Retained sidecar-era revision 10"]
+    HP["[Helm release][prometheus]<br/>observability/prometheus/values.yaml"]
+    HG["[Helm 4 release][grafana]<br/>observability/grafana/values.yaml<br/>Retained revision 14"]
+    CHECK["[Scripts][validation]<br/>05-validate.ps1; 06-observability-preflight.ps1<br/>09-observability-validate.ps1; 11-validate-grafana.ps1<br/>10-create-grafana-admin-secret.ps1 creates admin Secret"]
+    PINS -.-> PRE
+    PINS -.-> HC
+    PINS -.-> HR
+    PINS -.-> HO
+    PINS -.-> HP
+    PINS -.-> HG
+    PRE --> DOCKER
+  end
+
+  subgraph CLUSTER["[Cluster][minikube] — [Node][minikube]"]
+    NODE["Docker driver; containerd runtime<br/>Kubernetes v1.37.0; 3 CPUs; 3072 MiB RAM<br/>Recorded node IP: 192.168.49.2<br/>Profile: C:/Users/CharanSaiM/.minikube/profiles/minikube/config.json"]
+    API["[Control plane][kube-apiserver]<br/>Recorded node endpoint: 192.168.49.2:8443<br/>In-cluster API: kubernetes.default.svc:443<br/>Host mapped port can change after recreation"]
+    SYS["[Namespace][arc-systems]<br/>[Deployment][arc-gha-rs-controller]<br/>Generated listener objects"]
+    RUN["[Namespace][arc-runners]<br/>[Secret][arc-github-auth] — key github_token<br/>[AutoscalingRunnerSet][cherry-local]<br/>Generated runner resources<br/>[ConfigMap][runner-telemetry-code]"]
+    OBS["[Namespace][observability]<br/>[Deployment][otel-collector]<br/>[Deployment][prometheus-server]<br/>[Deployment][grafana]<br/>[Secret][grafana-admin]"]
+    NODE --- API
+  end
+
+  DOCKER --> NODE
+  KUBE -->|"HTTPS host mapping :49986 → node :8443"| API
+  HC -->|"Helm / Kubernetes API"| SYS
+  AUTH -->|"Create Opaque Secret"| RUN
+  HR -->|"Helm / Kubernetes API"| RUN
+  HO --> OBS
+  HP --> OBS
+  HG --> OBS
+  CHECK -->|"Read resource state / temporary port-forwards"| API
+  SNAP["[Files][retained evidence]<br/>arc/controller/{rendered,deployed}/<br/>arc/runners/cherry-local/{rendered,deployed}/<br/>observability/{otel,prometheus,grafana}/{rendered,deployed}/<br/>Newer sidecar manifests: observability/runner-sidecar/deployed/<br/>Native controller snapshot: observability/arc-native/evidence/arc-controller-deployed.yaml"]
+  SYS -.-> SNAP
+  RUN -.-> SNAP
+  OBS -.-> SNAP
